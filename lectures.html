@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>المحاضرات - أكاديمية المعرفة</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <style>
+        /* نفس الـ CSS الموجود، لم يتغير */
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Tajawal', sans-serif; background: #f2f3f5; padding: 20px 16px 40px; display: flex; justify-content: center; min-height: 100vh; transition: background 0.3s; }
+        body.dark-mode { background: #0a0a0a; }
+        .container { width: 100%; max-width: 800px; display: flex; flex-direction: column; gap: 20px; }
+        .header { display: flex; align-items: center; justify-content: space-between; gap: 15px; }
+        .back-btn { width: 42px; height: 42px; border-radius: 50%; border: none; background: #ffffff; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 20px; color: #555; text-decoration: none; box-shadow: 0 2px 10px rgba(0,0,0,0.06); transition: all 0.3s; flex-shrink: 0; }
+        .back-btn:hover { background: #12414f; color: #fff; }
+        body.dark-mode .back-btn { background: #1a1a1a; color: #bbb; box-shadow: 0 2px 10px rgba(0,0,0,0.3); }
+        body.dark-mode .back-btn:hover { background: #12414f; color: #fff; }
+        .page-title { font-size: 22px; font-weight: 900; color: #16222b; display: flex; align-items: center; gap: 10px; }
+        .page-title i { color: #12414f; font-size: 26px; }
+        body.dark-mode .page-title { color: #e0e0e0; }
+        body.dark-mode .page-title i { color: #4dd0e1; }
+        .dark-toggle { width: 38px; height: 38px; border-radius: 50%; border: none; background: #ffffff; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 18px; color: #555; transition: all 0.3s; box-shadow: 0 2px 10px rgba(0,0,0,0.06); flex-shrink: 0; }
+        .dark-toggle:hover { background: #f0f0f0; }
+        body.dark-mode .dark-toggle { background: #1a1a1a; color: #ffd54f; box-shadow: 0 2px 10px rgba(0,0,0,0.3); }
+        .search-box { position: relative; }
+        .search-box input { width: 100%; padding: 13px 45px 13px 16px; border: 1.5px solid #e6e6e6; border-radius: 14px; font-size: 14px; font-family: inherit; color: #333; background: #ffffff; outline: none; transition: all 0.3s; box-shadow: 0 2px 10px rgba(0,0,0,0.04); }
+        .search-box input:focus { border-color: #12414f; box-shadow: 0 0 0 4px rgba(18,65,79,0.06); }
+        body.dark-mode .search-box input { background: #1a1a1a; border-color: #2a2a2a; color: #e0e0e0; }
+        .search-box i { position: absolute; right: 16px; top: 50%; transform: translateY(-50%); color: #aaa; font-size: 18px; }
+        .tabs { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 5px; }
+        .tab { padding: 8px 18px; border-radius: 50px; border: 1.5px solid #e6e6e6; font-size: 13px; font-family: inherit; font-weight: 600; color: #777; background: #ffffff; cursor: pointer; transition: all 0.3s; white-space: nowrap; }
+        .tab.active { background: #12414f; color: #fff; border-color: #12414f; }
+        .tab:hover:not(.active) { border-color: #12414f; color: #12414f; }
+        body.dark-mode .tab { background: #1a1a1a; border-color: #2a2a2a; color: #999; }
+        body.dark-mode .tab.active { background: #12414f; color: #fff; border-color: #12414f; }
+        body.dark-mode .tab:hover:not(.active) { border-color: #4dd0e1; color: #4dd0e1; }
+        .add-lecture-btn { display: none; align-items: center; justify-content: center; gap: 8px; padding: 14px; background: #12414f; color: #fff; border: none; border-radius: 14px; font-size: 15px; font-family: inherit; font-weight: 700; cursor: pointer; transition: all 0.3s; box-shadow: 3px 3px 0px #0a2a34; }
+        .add-lecture-btn:hover { background: #155061; transform: translateY(-2px); }
+        .add-lecture-btn.show { display: flex; }
+        .lectures-list { display: flex; flex-direction: column; gap: 14px; }
+        .lecture-card { background: #ffffff; border-radius: 20px; overflow: hidden; box-shadow: 0 2px 12px rgba(0,0,0,0.05); transition: all 0.3s; cursor: pointer; display: flex; gap: 0; border: 1px solid #eee; position: relative; }
+        .lecture-card:hover { box-shadow: 0 6px 25px rgba(0,0,0,0.1); transform: translateY(-2px); }
+        .lecture-card.watched { border-right: 4px solid #4caf50; }
+        body.dark-mode .lecture-card { background: #1a1a1a; border-color: #2a2a2a; box-shadow: 0 2px 12px rgba(0,0,0,0.3); }
+        .lecture-thumb { width: 160px; min-height: 120px; background: #1a1a2e; display: flex; align-items: center; justify-content: center; position: relative; flex-shrink: 0; cursor: pointer; overflow: hidden; }
+        .lecture-thumb video { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; filter: brightness(0.5); transition: all 0.3s; pointer-events: none; }
+        .lecture-card:hover .lecture-thumb video { filter: brightness(0.7); }
+        .lecture-thumb .play-icon { position: absolute; z-index: 2; width: 52px; height: 52px; border-radius: 50%; background: rgba(0,0,0,0.7); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 24px; transition: all 0.3s; }
+        .lecture-card:hover .play-icon { background: #e74c3c; transform: scale(1.1); box-shadow: 0 0 30px rgba(231,76,60,0.5); }
+        .lecture-duration { position: absolute; bottom: 8px; right: 8px; z-index: 2; background: rgba(0,0,0,0.8); color: #fff; padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 600; }
+        .watched-badge { position: absolute; top: 8px; right: 8px; z-index: 2; width: 28px; height: 28px; border-radius: 50%; background: #4caf50; color: #fff; display: none; align-items: center; justify-content: center; font-size: 14px; }
+        .lecture-card.watched .watched-badge { display: flex; }
+        .lecture-info { flex: 1; padding: 16px 18px; display: flex; flex-direction: column; justify-content: center; gap: 8px; }
+        .lecture-title { font-size: 16px; font-weight: 800; color: #16222b; line-height: 1.4; }
+        body.dark-mode .lecture-title { color: #e0e0e0; }
+        .lecture-meta { display: flex; flex-wrap: wrap; gap: 10px; font-size: 12px; color: #888; }
+        .lecture-meta span { display: flex; align-items: center; gap: 5px; }
+        .lecture-meta i { font-size: 14px; }
+        body.dark-mode .lecture-meta { color: #999; }
+        .delete-lecture-btn { position: absolute; top: 8px; left: 8px; z-index: 10; width: 30px; height: 30px; border-radius: 50%; border: none; background: rgba(231,76,60,0.9); color: #fff; cursor: pointer; display: none; align-items: center; justify-content: center; font-size: 14px; transition: all 0.3s; }
+        .delete-lecture-btn:hover { background: #c0392b; transform: scale(1.1); }
+        .lecture-card:hover .delete-lecture-btn.show { display: flex; }
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 300; display: none; align-items: center; justify-content: center; padding: 20px; }
+        .modal-overlay.active { display: flex; }
+        .modal { background: #ffffff; border-radius: 20px; padding: 30px 25px; width: 100%; max-width: 500px; max-height: 90vh; overflow-y: auto; box-shadow: 0 20px 60px rgba(0,0,0,0.3); }
+        body.dark-mode .modal { background: #1a1a1a; }
+        .modal h3 { font-size: 20px; font-weight: 900; color: #16222b; margin-bottom: 20px; text-align: center; }
+        body.dark-mode .modal h3 { color: #e0e0e0; }
+        .modal .form-group { margin-bottom: 15px; }
+        .modal .form-group label { display: block; font-size: 13px; font-weight: 600; color: #444; margin-bottom: 6px; }
+        body.dark-mode .modal .form-group label { color: #bbb; }
+        .modal .form-group input, .modal .form-group select { width: 100%; padding: 12px 16px; border: 1.5px solid #e6e6e6; border-radius: 12px; font-size: 14px; font-family: inherit; color: #333; background: #fafafa; outline: none; transition: all 0.3s; }
+        .modal .form-group input:focus, .modal .form-group select:focus { border-color: #12414f; box-shadow: 0 0 0 3px rgba(18,65,79,0.06); }
+        body.dark-mode .modal .form-group input, body.dark-mode .modal .form-group select { background: #2a2a2a; border-color: #333; color: #e0e0e0; }
+        .modal-buttons { display: flex; gap: 10px; margin-top: 20px; }
+        .modal-buttons button { flex: 1; padding: 12px; border-radius: 12px; font-size: 14px; font-family: inherit; font-weight: 700; cursor: pointer; border: none; transition: all 0.3s; }
+        .save-btn { background: #12414f; color: #fff; } .save-btn:hover { background: #155061; }
+        .cancel-btn { background: #f0f0f0; color: #555; } .cancel-btn:hover { background: #e0e0e0; }
+        body.dark-mode .cancel-btn { background: #2a2a2a; color: #bbb; }
+        .video-page { display: none; }
+        .video-page.active { display: block; }
+        .lectures-page.hidden { display: none; }
+        .video-container { background: #000; border-radius: 20px; overflow: hidden; box-shadow: 0 8px 30px rgba(0,0,0,0.3); }
+        .video-container video { width: 100%; display: block; border-radius: 20px; }
+        .video-info-box { background: #ffffff; border-radius: 20px; padding: 20px; box-shadow: 0 2px 12px rgba(0,0,0,0.05); margin-top: 16px; border: 1px solid #eee; }
+        body.dark-mode .video-info-box { background: #1a1a1a; border-color: #2a2a2a; }
+        .video-title-big { font-size: 20px; font-weight: 900; color: #16222b; margin-bottom: 10px; }
+        body.dark-mode .video-title-big { color: #e0e0e0; }
+        .video-stats { display: flex; gap: 15px; flex-wrap: wrap; font-size: 13px; color: #888; margin-bottom: 15px; }
+        .video-stats span { display: flex; align-items: center; gap: 5px; }
+        .video-actions { display: flex; gap: 10px; margin-bottom: 15px; }
+        .like-btn { padding: 10px 20px; border-radius: 50px; border: 1.5px solid #e6e6e6; font-size: 14px; font-family: inherit; font-weight: 700; cursor: pointer; background: #ffffff; display: flex; align-items: center; gap: 8px; transition: all 0.3s; }
+        .like-btn:hover { border-color: #12414f; color: #12414f; background: #f0f7f9; }
+        .like-btn.liked { background: #12414f; color: #fff; border-color: #12414f; }
+        body.dark-mode .like-btn { background: #1a1a1a; border-color: #2a2a2a; color: #bbb; }
+        body.dark-mode .like-btn.liked { background: #12414f; color: #fff; border-color: #12414f; }
+        .comments-section { background: #ffffff; border-radius: 20px; padding: 20px; box-shadow: 0 2px 12px rgba(0,0,0,0.05); margin-top: 16px; border: 1px solid #eee; }
+        body.dark-mode .comments-section { background: #1a1a1a; border-color: #2a2a2a; }
+        .comments-title { font-size: 16px; font-weight: 800; color: #16222b; margin-bottom: 15px; display: flex; align-items: center; gap: 8px; }
+        body.dark-mode .comments-title { color: #e0e0e0; }
+        .comment-form { display: flex; gap: 10px; margin-bottom: 20px; }
+        .comment-form input { flex: 1; padding: 12px 16px; border: 1.5px solid #e6e6e6; border-radius: 12px; font-size: 14px; font-family: inherit; color: #333; background: #fafafa; outline: none; transition: all 0.3s; }
+        .comment-form input:focus { border-color: #12414f; box-shadow: 0 0 0 3px rgba(18,65,79,0.06); }
+        body.dark-mode .comment-form input { background: #2a2a2a; border-color: #333; color: #e0e0e0; }
+        .comment-form button { padding: 12px 20px; background: #12414f; color: #fff; border: none; border-radius: 12px; font-size: 14px; font-family: inherit; font-weight: 700; cursor: pointer; transition: all 0.3s; }
+        .comment-form button:hover { background: #155061; }
+        .comment-item { display: flex; gap: 12px; padding: 12px 0; border-bottom: 1px solid #f0f0f0; }
+        body.dark-mode .comment-item { border-bottom-color: #2a2a2a; }
+        .comment-avatar { width: 40px; height: 40px; border-radius: 50%; background: #e7f1f4; display: flex; align-items: center; justify-content: center; font-weight: 700; color: #12414f; flex-shrink: 0; font-size: 16px; }
+        body.dark-mode .comment-avatar { background: #1e2a30; color: #4dd0e1; }
+        .comment-content { flex: 1; }
+        .comment-name { font-weight: 700; font-size: 13px; color: #333; margin-bottom: 4px; }
+        body.dark-mode .comment-name { color: #e0e0e0; }
+        .comment-text { font-size: 14px; color: #666; line-height: 1.5; }
+        body.dark-mode .comment-text { color: #aaa; }
+        .comment-time { font-size: 11px; color: #bbb; margin-top: 4px; }
+        body.dark-mode .comment-time { color: #666; }
+        .no-comments { text-align: center; padding: 30px; color: #bbb; }
+        .no-comments i { font-size: 40px; display: block; margin-bottom: 10px; }
+        @media (max-width: 500px) { .lecture-card { flex-direction: column; } .lecture-thumb { width: 100%; height: 180px; } .lecture-info { padding: 14px; } .page-title { font-size: 18px; } .lecture-title { font-size: 14px; } .video-stats { gap: 8px; font-size: 11px; } }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+
+        <!-- ============ صفحة القائمة ============ -->
+        <div class="lectures-page" id="lecturesPage">
+            <div class="header">
+                <a href="index.html" class="back-btn"><i class="ph ph-arrow-right"></i></a>
+                <h1 class="page-title"><i class="ph ph-play-circle"></i> المحاضرات</h1>
+                <button class="dark-toggle" id="darkToggle" title="الوضع الليلي"><i class="ph ph-moon" id="darkIcon"></i></button>
+            </div>
+
+            <div class="search-box">
+                <i class="ph ph-magnifying-glass"></i>
+                <input type="text" id="searchInput" placeholder="ابحث عن محاضرة...">
+            </div>
+
+            <div class="tabs" id="yearTabs">
+                <button class="tab active" data-filter="all">الكل</button>
+                <button class="tab" data-filter="prep1">أولى إعدادي</button>
+                <button class="tab" data-filter="prep2">ثانية إعدادي</button>
+                <button class="tab" data-filter="prep3">ثالثة إعدادي</button>
+                <button class="tab" data-filter="sec1">أولى ثانوي</button>
+                <button class="tab" data-filter="sec2">ثانية ثانوي</button>
+                <button class="tab" data-filter="sec3">ثالثة ثانوي</button>
+            </div>
+
+            <button class="add-lecture-btn" id="addLectureBtn"><i class="ph ph-plus-circle"></i> إضافة محاضرة جديدة</button>
+
+            <div class="lectures-list" id="lecturesList"></div>
+        </div>
+
+        <!-- ============ صفحة الفيديو ============ -->
+        <div class="video-page" id="videoPage">
+            <div class="header">
+                <button class="back-btn" id="backToListBtn"><i class="ph ph-arrow-right"></i></button>
+                <h1 class="page-title" id="videoPageTitle"><i class="ph ph-play-circle"></i> مشاهدة المحاضرة</h1>
+                <button class="dark-toggle" id="darkToggle2" title="الوضع الليلي"><i class="ph ph-moon" id="darkIcon2"></i></button>
+            </div>
+            <div class="video-container">
+                <video id="mainVideo" controls autoplay><source src="" type="video/mp4">متصفحك لا يدعم تشغيل الفيديو.</video>
+            </div>
+            <div class="video-info-box">
+                <h2 class="video-title-big" id="videoTitleBig"></h2>
+                <div class="video-stats">
+                    <span id="videoViews"><i class="ph ph-eye"></i> 0 مشاهدة</span>
+                    <span id="videoYear"><i class="ph ph-graduation-cap"></i> -</span>
+                </div>
+                <div class="video-actions">
+                    <button class="like-btn" id="likeBtn"><i class="ph ph-thumbs-up"></i> أعجبني <span id="likeCount">0</span></button>
+                </div>
+            </div>
+            <div class="comments-section">
+                <h3 class="comments-title"><i class="ph ph-chat-circle"></i> التعليقات <span id="commentCount">(0)</span></h3>
+                <div class="comment-form">
+                    <input type="text" id="commentInput" placeholder="اكتب تعليقك هنا...">
+                    <button id="addCommentBtn">إرسال</button>
+                </div>
+                <div id="commentsList"><div class="no-comments"><i class="ph ph-chat-dots"></i><p>لا توجد تعليقات بعد. كن أول من يعلق!</p></div></div>
+            </div>
+        </div>
+
+        <!-- ============ نافذة إضافة محاضرة ============ -->
+        <div class="modal-overlay" id="addModal">
+            <div class="modal">
+                <h3>إضافة محاضرة جديدة</h3>
+                <div class="form-group"><label>عنوان المحاضرة</label><input type="text" id="addTitle" placeholder="أدخل عنوان المحاضرة"></div>
+                <div class="form-group"><label>اسم المحاضر</label><input type="text" id="addTeacher" placeholder="أدخل اسم المحاضر"></div>
+                <div class="form-group"><label>السنة الدراسية</label>
+                    <select id="addYear">
+                        <option value="prep1">أولى إعدادي</option>
+                        <option value="prep2">ثانية إعدادي</option>
+                        <option value="prep3">ثالثة إعدادي</option>
+                        <option value="sec1">أولى ثانوي</option>
+                        <option value="sec2">ثانية ثانوي</option>
+                        <option value="sec3">ثالثة ثانوي</option>
+                    </select>
+                </div>
+                <div class="form-group"><label>رابط الفيديو (MP4)</label><input type="text" id="addVideoUrl" placeholder="https://example.com/video.mp4"></div>
+                <div class="form-group"><label>المدة (مثال: 15:30)</label><input type="text" id="addDuration" placeholder="00:00"></div>
+                <div class="modal-buttons">
+                    <button class="cancel-btn" id="cancelAddBtn">إلغاء</button>
+                    <button class="save-btn" id="saveAddBtn">إضافة المحاضرة</button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // ============ بيانات ابتدائية ============
+        const defaultLectures = [
+            { id: 1, title: 'أساسيات الحاسوب للأطفال', teacher: 'أ. محمد أحمد', duration: '08:45', year: 'prep1', yearName: 'أولى إعدادي', videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4' },
+            { id: 2, title: 'مقدمة في الرياضيات', teacher: 'أ. فاطمة علي', duration: '12:30', year: 'prep1', yearName: 'أولى إعدادي', videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4' },
+            { id: 3, title: 'الخلية النباتية والحيوانية', teacher: 'د. خالد الشمري', duration: '15:20', year: 'prep2', yearName: 'ثانية إعدادي', videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoyrides.mp4' },
+            { id: 4, title: 'قواعد النحو والإعراب', teacher: 'أ. سلمى حسن', duration: '20:10', year: 'prep2', yearName: 'ثانية إعدادي', videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerMeltdowns.mp4' },
+            { id: 5, title: 'قوانين الحركة لنيوتن', teacher: 'د. أحمد السيد', duration: '25:00', year: 'prep3', yearName: 'ثالثة إعدادي', videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/SubaruOutbackOnStreetAndDirt.mp4' },
+            { id: 6, title: 'الجدول الدوري وتصنيف العناصر', teacher: 'د. ليلى محمود', duration: '18:40', year: 'prep3', yearName: 'ثالثة إعدادي', videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/VolkswagenGTIReview.mp4' },
+            { id: 7, title: 'المدخل إلى البرمجة بلغة بايثون', teacher: 'م. علي حسن', duration: '30:25', year: 'sec1', yearName: 'أولى ثانوي', videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/WeAreGoingOnBullrun.mp4' },
+            { id: 8, title: 'قواعد الأزمنة في الإنجليزية', teacher: 'أ. نادية كمال', duration: '22:15', year: 'sec1', yearName: 'أولى ثانوي', videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/WhatCarCanYouGetForAGrand.mp4' },
+            { id: 9, title: 'الجهاز العصبي في الإنسان', teacher: 'د. منى عبدالرحمن', duration: '28:50', year: 'sec2', yearName: 'ثانية ثانوي', videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/TearsOfSteel.mp4' },
+            { id: 10, title: 'الحرب العالمية الثانية', teacher: 'أ. عماد الدين', duration: '35:00', year: 'sec2', yearName: 'ثانية ثانوي', videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/Sintel.mp4' },
+            { id: 11, title: 'التفاضل والتكامل', teacher: 'أ. خالد الشمري', duration: '40:15', year: 'sec3', yearName: 'ثالثة ثانوي', videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4' },
+            { id: 12, title: 'الفيزياء النووية', teacher: 'د. أحمد السيد', duration: '32:40', year: 'sec3', yearName: 'ثالثة ثانوي', videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4' }
+        ];
+
+        // ============ تحميل البيانات من localStorage ============
+        let lecturesData = JSON.parse(localStorage.getItem('lecturesData'));
+        if (!lecturesData || lecturesData.length === 0) {
+            lecturesData = [...defaultLectures];
+            localStorage.setItem('lecturesData', JSON.stringify(lecturesData));
+        }
+
+        let watchedLectures = JSON.parse(localStorage.getItem('watchedLectures') || '[]');
+        let viewsData = JSON.parse(localStorage.getItem('viewsData') || '{}');
+        let likesData = JSON.parse(localStorage.getItem('likesData') || '{}');
+        let allComments = JSON.parse(localStorage.getItem('allComments') || '{}');
+
+        // تهيئة البيانات المفقودة
+        lecturesData.forEach(lec => {
+            if (viewsData[lec.id] === undefined) viewsData[lec.id] = 0;
+            if (!likesData[lec.id]) likesData[lec.id] = { count: 0, likedBy: [] };
+            if (!allComments[lec.id]) allComments[lec.id] = [];
+        });
+        saveAllData();
+
+        function saveAllData() {
+            localStorage.setItem('lecturesData', JSON.stringify(lecturesData));
+            localStorage.setItem('viewsData', JSON.stringify(viewsData));
+            localStorage.setItem('likesData', JSON.stringify(likesData));
+            localStorage.setItem('allComments', JSON.stringify(allComments));
+            localStorage.setItem('watchedLectures', JSON.stringify(watchedLectures));
+        }
+
+        const userData = JSON.parse(localStorage.getItem('currentUser'));
+        if (!userData) window.location.href = 'login.html';
+        const currentUsername = userData.username;
+        const isOwner = userData.username === 'O5M71';
+        if (isOwner) document.getElementById('addLectureBtn').classList.add('show');
+
+        // ============ عرض المحاضرات ============
+        const lecturesList = document.getElementById('lecturesList');
+        let currentLectureId = null;
+
+        function renderLectures(filter = 'all', searchQuery = '') {
+            lecturesList.innerHTML = '';
+            let filtered = [...lecturesData];
+
+            if (filter !== 'all') filtered = filtered.filter(lec => lec.year === filter);
+            if (searchQuery) {
+                const q = searchQuery.toLowerCase();
+                filtered = filtered.filter(lec => lec.title.toLowerCase().includes(q) || lec.teacher.includes(q));
+            }
+
+            if (filtered.length === 0) {
+                lecturesList.innerHTML = `<div class="no-comments" style="padding:50px;"><i class="ph ph-video" style="font-size:50px;display:block;margin-bottom:10px;"></i><p>لا توجد محاضرات متاحة</p></div>`;
+            } else {
+                filtered.forEach(lec => {
+                    lecturesList.innerHTML += createLectureCard(lec);
+                });
+            }
+
+            bindLectureClicks();
+        }
+
+        function createLectureCard(lec) {
+            const isWatched = watchedLectures.includes(lec.id);
+            const views = viewsData[lec.id] || 0;
+            const viewsText = views >= 1000 ? (views / 1000).toFixed(1) + 'K' : views;
+            const likes = likesData[lec.id] ? likesData[lec.id].count : 0;
+            const likesText = likes >= 1000 ? (likes / 1000).toFixed(1) + 'K' : likes;
+            const comments = allComments[lec.id] || [];
+            const commentCount = comments.length;
+
+            return `
+                <div class="lecture-card ${isWatched ? 'watched' : ''}" data-id="${lec.id}">
+                    <div class="lecture-thumb">
+                        <video muted loop playsinline><source src="${lec.videoUrl}" type="video/mp4"></video>
+                        <div class="play-icon"><i class="ph ph-play"></i></div>
+                        <span class="lecture-duration">${lec.duration}</span>
+                        <div class="watched-badge"><i class="ph ph-check"></i></div>
+                    </div>
+                    ${isOwner ? `<button class="delete-lecture-btn show" data-id="${lec.id}" title="حذف المحاضرة"><i class="ph ph-trash"></i></button>` : ''}
+                    <div class="lecture-info">
+                        <h3 class="lecture-title">${lec.title}</h3>
+                        <div class="lecture-meta">
+                            <span><i class="ph ph-user"></i> ${lec.teacher}</span>
+                            <span><i class="ph ph-graduation-cap"></i> ${lec.yearName}</span>
+                        </div>
+                        <div class="lecture-meta" style="margin-top:2px;">
+                            <span><i class="ph ph-eye"></i> ${viewsText} مشاهدة</span>
+                            <span><i class="ph ph-thumbs-up"></i> ${likesText}</span>
+                            <span><i class="ph ph-chat-circle"></i> ${commentCount} تعليق</span>
+                        </div>
+                    </div>
+                </div>`;
+        }
+
+        function bindLectureClicks() {
+            document.querySelectorAll('.lecture-card').forEach(card => {
+                card.addEventListener('click', function(e) {
+                    if (e.target.closest('.delete-lecture-btn')) return;
+                    openVideo(parseInt(this.dataset.id));
+                });
+            });
+
+            document.querySelectorAll('.lecture-thumb video').forEach(video => {
+                const card = video.closest('.lecture-card');
+                card.addEventListener('mouseenter', () => { video.play().catch(() => {}); });
+                card.addEventListener('mouseleave', () => { video.pause(); video.currentTime = 0; });
+            });
+
+            document.querySelectorAll('.delete-lecture-btn').forEach(btn => {
+                btn.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    const id = parseInt(this.dataset.id);
+                    if (confirm('هل أنت متأكد من حذف هذه المحاضرة؟')) deleteLecture(id);
+                });
+            });
+        }
+
+        function deleteLecture(id) {
+            lecturesData = lecturesData.filter(lec => lec.id !== id);
+            watchedLectures = watchedLectures.filter(wid => wid !== id);
+            delete viewsData[id];
+            delete likesData[id];
+            delete allComments[id];
+            saveAllData();
+            renderLectures(
+                document.querySelector('#yearTabs .tab.active').dataset.filter,
+                document.getElementById('searchInput').value
+            );
+        }
+
+        // ============ فتح الفيديو ============
+        function openVideo(id) {
+            const lec = lecturesData.find(l => l.id === id);
+            if (!lec) return;
+            currentLectureId = lec.id;
+
+            viewsData[lec.id] = (viewsData[lec.id] || 0) + 1;
+            if (!watchedLectures.includes(lec.id)) {
+                watchedLectures.push(lec.id);
+            }
+            saveAllData();
+
+            document.getElementById('lecturesPage').classList.add('hidden');
+            document.getElementById('videoPage').classList.add('active');
+
+            const video = document.getElementById('mainVideo');
+            video.querySelector('source').src = lec.videoUrl;
+            video.load();
+            video.play().catch(() => {});
+
+            document.getElementById('videoTitleBig').textContent = lec.title;
+            document.getElementById('videoViews').innerHTML = `<i class="ph ph-eye"></i> ${viewsData[lec.id].toLocaleString()} مشاهدة`;
+            document.getElementById('videoYear').innerHTML = `<i class="ph ph-graduation-cap"></i> ${lec.yearName}`;
+
+            const likeBtn = document.getElementById('likeBtn');
+            const currentLikes = likesData[lec.id] ? likesData[lec.id].count : 0;
+            const likedBy = likesData[lec.id] ? likesData[lec.id].likedBy : [];
+            document.getElementById('likeCount').textContent = currentLikes.toLocaleString();
+
+            if (likedBy.includes(currentUsername)) {
+                likeBtn.classList.add('liked');
+            } else {
+                likeBtn.classList.remove('liked');
+            }
+
+            renderComments();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // ============ التعليقات ============
+        function renderComments() {
+            const comments = allComments[currentLectureId] || [];
+            const commentsList = document.getElementById('commentsList');
+            document.getElementById('commentCount').textContent = '(' + comments.length + ')';
+
+            if (comments.length === 0) {
+                commentsList.innerHTML = `<div class="no-comments"><i class="ph ph-chat-dots"></i><p>لا توجد تعليقات بعد. كن أول من يعلق!</p></div>`;
+            } else {
+                commentsList.innerHTML = comments.map(c => `
+                    <div class="comment-item">
+                        <div class="comment-avatar">${c.name.charAt(0)}</div>
+                        <div class="comment-content">
+                            <div class="comment-name">${c.name}</div>
+                            <div class="comment-text">${c.text}</div>
+                            <div class="comment-time">${c.time}</div>
+                        </div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        document.getElementById('addCommentBtn').addEventListener('click', addComment);
+        document.getElementById('commentInput').addEventListener('keypress', function(e) { if (e.key === 'Enter') addComment(); });
+
+        function addComment() {
+            const input = document.getElementById('commentInput');
+            const text = input.value.trim();
+            if (!text || !currentLectureId) return;
+
+            const userName = userData ? (userData.name || userData.username) : 'زائر';
+            if (!allComments[currentLectureId]) allComments[currentLectureId] = [];
+            allComments[currentLectureId].push({ name: userName, text: text, time: 'الآن' });
+            saveAllData();
+            renderComments();
+            input.value = '';
+            renderLectures(
+                document.querySelector('#yearTabs .tab.active').dataset.filter,
+                document.getElementById('searchInput').value
+            );
+        }
+
+        // ============ اللايك ============
+        document.getElementById('likeBtn').addEventListener('click', function() {
+            if (!currentLectureId) return;
+            const lecLikes = likesData[currentLectureId] || { count: 0, likedBy: [] };
+            
+            if (lecLikes.likedBy.includes(currentUsername)) {
+                return;
+            }
+
+            lecLikes.count++;
+            lecLikes.likedBy.push(currentUsername);
+            likesData[currentLectureId] = lecLikes;
+            saveAllData();
+
+            document.getElementById('likeCount').textContent = lecLikes.count.toLocaleString();
+            document.getElementById('likeBtn').classList.add('liked');
+        });
+
+        // ============ العودة للقائمة ============
+        document.getElementById('backToListBtn').addEventListener('click', function() {
+            document.getElementById('videoPage').classList.remove('active');
+            document.getElementById('lecturesPage').classList.remove('hidden');
+            const video = document.getElementById('mainVideo');
+            video.pause();
+            video.querySelector('source').src = '';
+            video.load();
+            renderLectures(
+                document.querySelector('#yearTabs .tab.active').dataset.filter,
+                document.getElementById('searchInput').value
+            );
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+
+        // ============ أزرار التصنيف ============
+        document.querySelectorAll('#yearTabs .tab').forEach(tab => {
+            tab.addEventListener('click', function() {
+                document.querySelectorAll('#yearTabs .tab').forEach(t => t.classList.remove('active'));
+                this.classList.add('active');
+                renderLectures(this.dataset.filter, document.getElementById('searchInput').value);
+            });
+        });
+
+        // ============ البحث ============
+        document.getElementById('searchInput').addEventListener('input', function() {
+            renderLectures(
+                document.querySelector('#yearTabs .tab.active').dataset.filter,
+                this.value
+            );
+        });
+
+        // ============ إضافة محاضرة ============
+        const addModal = document.getElementById('addModal');
+        document.getElementById('addLectureBtn').addEventListener('click', () => addModal.classList.add('active'));
+        document.getElementById('cancelAddBtn').addEventListener('click', () => { addModal.classList.remove('active'); clearAddForm(); });
+        addModal.addEventListener('click', function(e) { if (e.target === addModal) { addModal.classList.remove('active'); clearAddForm(); } });
+
+        document.getElementById('saveAddBtn').addEventListener('click', function() {
+            const title = document.getElementById('addTitle').value.trim();
+            const teacher = document.getElementById('addTeacher').value.trim();
+            const year = document.getElementById('addYear').value;
+            const videoUrl = document.getElementById('addVideoUrl').value.trim();
+            const duration = document.getElementById('addDuration').value.trim();
+
+            if (!title || !teacher || !videoUrl) { alert('يرجى ملء جميع الحقول المطلوبة'); return; }
+
+            const yearNames = { prep1: 'أولى إعدادي', prep2: 'ثانية إعدادي', prep3: 'ثالثة إعدادي', sec1: 'أولى ثانوي', sec2: 'ثانية ثانوي', sec3: 'ثالثة ثانوي' };
+            const newId = lecturesData.length > 0 ? Math.max(...lecturesData.map(l => l.id)) + 1 : 1;
+            const newLecture = {
+                id: newId, title, teacher, duration: duration || '00:00',
+                year, yearName: yearNames[year], videoUrl
+            };
+
+            lecturesData.push(newLecture);
+            viewsData[newId] = 0;
+            likesData[newId] = { count: 0, likedBy: [] };
+            allComments[newId] = [];
+            saveAllData();
+            renderLectures();
+            addModal.classList.remove('active');
+            clearAddForm();
+        });
+
+        function clearAddForm() {
+            document.getElementById('addTitle').value = '';
+            document.getElementById('addTeacher').value = '';
+            document.getElementById('addVideoUrl').value = '';
+            document.getElementById('addDuration').value = '';
+        }
+
+        // ============ الوضع الليلي ============
+        function setupDarkMode(toggleId, iconId) {
+            const darkToggle = document.getElementById(toggleId);
+            const darkIcon = document.getElementById(iconId);
+            if (localStorage.getItem('darkMode') === 'enabled') {
+                document.body.classList.add('dark-mode');
+                darkIcon.className = 'ph ph-sun';
+            }
+            darkToggle.addEventListener('click', () => {
+                document.body.classList.toggle('dark-mode');
+                const isDark = document.body.classList.contains('dark-mode');
+                localStorage.setItem('darkMode', isDark ? 'enabled' : 'disabled');
+                document.querySelectorAll('.ph-sun, .ph-moon').forEach(icon => {
+                    icon.className = isDark ? 'ph ph-sun' : 'ph ph-moon';
+                });
+            });
+        }
+        setupDarkMode('darkToggle', 'darkIcon');
+        setupDarkMode('darkToggle2', 'darkIcon2');
+
+        // ============ تشغيل ============
+        renderLectures();
+    </script>
+
+</body>
+</html>

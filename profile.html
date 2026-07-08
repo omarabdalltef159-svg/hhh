@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>البروفايل - أكاديمية المعرفة</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Tajawal', sans-serif; background: #f2f3f5; padding: 20px 16px 40px; display: flex; justify-content: center; min-height: 100vh; transition: background 0.3s; }
+        body.dark-mode { background: #0a0a0a; }
+        .container { width: 100%; max-width: 550px; display: flex; flex-direction: column; gap: 20px; }
+        .header { display: flex; align-items: center; justify-content: space-between; gap: 15px; }
+        .back-btn { width: 42px; height: 42px; border-radius: 50%; border: none; background: #ffffff; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 20px; color: #555; text-decoration: none; box-shadow: 0 2px 10px rgba(0,0,0,0.06); transition: all 0.3s; flex-shrink: 0; }
+        .back-btn:hover { background: #12414f; color: #fff; }
+        body.dark-mode .back-btn { background: #1a1a1a; color: #bbb; }
+        .page-title { font-size: 22px; font-weight: 900; color: #16222b; }
+        body.dark-mode .page-title { color: #e0e0e0; }
+        .dark-toggle { width: 38px; height: 38px; border-radius: 50%; border: none; background: #ffffff; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 18px; color: #555; transition: all 0.3s; box-shadow: 0 2px 10px rgba(0,0,0,0.06); flex-shrink: 0; }
+        body.dark-mode .dark-toggle { background: #1a1a1a; color: #ffd54f; }
+        .profile-card { background: #fff; border-radius: 24px; padding: 35px 25px; box-shadow: 0 2px 15px rgba(0,0,0,0.05); border: 1px solid #eee; text-align: center; }
+        body.dark-mode .profile-card { background: #1a1a1a; border-color: #2a2a2a; }
+        .avatar-upload { position: relative; width: 100px; height: 100px; margin: 0 auto 15px; cursor: pointer; }
+        .avatar-upload img { width: 100px; height: 100px; border-radius: 50%; object-fit: cover; border: 3px solid #12414f; box-shadow: 0 4px 20px rgba(18,65,79,0.2); }
+        .avatar-upload .avatar-placeholder { width: 100px; height: 100px; border-radius: 50%; background: linear-gradient(135deg, #12414f, #1a5a6e); display: flex; align-items: center; justify-content: center; font-size: 40px; color: #fff; font-weight: 700; box-shadow: 0 4px 20px rgba(18,65,79,0.2); }
+        .avatar-upload .camera-icon { position: absolute; bottom: 0; left: 0; width: 32px; height: 32px; border-radius: 50%; background: #12414f; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 14px; border: 3px solid #fff; }
+        body.dark-mode .avatar-upload .camera-icon { border-color: #1a1a1a; }
+        .profile-username { font-size: 22px; font-weight: 900; color: #16222b; display: flex; align-items: center; justify-content: center; gap: 6px; }
+        body.dark-mode .profile-username { color: #e0e0e0; }
+        .verified-icon { color: #2196F3; font-size: 18px; }
+        .profile-role { font-size: 12px; color: #888; margin-top: 4px; background: #f0f0f0; display: inline-block; padding: 3px 14px; border-radius: 20px; }
+        body.dark-mode .profile-role { background: #2a2a2a; color: #bbb; }
+        .profile-bio { margin-top: 15px; font-size: 14px; color: #666; line-height: 1.6; padding: 0 10px; }
+        body.dark-mode .profile-bio { color: #aaa; }
+        .edit-profile-btn { margin-top: 20px; padding: 10px 24px; background: #12414f; color: #fff; border: none; border-radius: 50px; font-size: 14px; font-family: inherit; font-weight: 700; cursor: pointer; transition: all 0.3s; display: inline-flex; align-items: center; gap: 8px; }
+        .edit-profile-btn:hover { background: #155061; }
+        .section-title { font-size: 18px; font-weight: 800; color: #16222b; display: flex; align-items: center; gap: 10px; margin-bottom: 15px; }
+        body.dark-mode .section-title { color: #e0e0e0; }
+        .section-title i { color: #12414f; font-size: 22px; }
+        body.dark-mode .section-title i { color: #4dd0e1; }
+        .notification-card { background: #fff; border-radius: 16px; padding: 16px 20px; box-shadow: 0 2px 10px rgba(0,0,0,0.04); border: 1px solid #eee; margin-bottom: 10px; display: flex; align-items: flex-start; gap: 12px; transition: all 0.3s; cursor: pointer; }
+        .notification-card:hover { box-shadow: 0 4px 15px rgba(0,0,0,0.08); }
+        .notification-card.unread { border-right: 3px solid #12414f; background: #fafdfd; }
+        body.dark-mode .notification-card { background: #1a1a1a; border-color: #2a2a2a; }
+        body.dark-mode .notification-card.unread { border-right-color: #4dd0e1; background: #1a2022; }
+        .notif-icon { width: 42px; height: 42px; border-radius: 50%; background: #e7f1f4; display: flex; align-items: center; justify-content: center; font-size: 20px; color: #12414f; flex-shrink: 0; }
+        body.dark-mode .notif-icon { background: #1e2a30; color: #4dd0e1; }
+        .notif-content { flex: 1; }
+        .notif-title { font-size: 14px; font-weight: 700; color: #333; }
+        body.dark-mode .notif-title { color: #e0e0e0; }
+        .notif-message { font-size: 12px; color: #888; margin-top: 3px; }
+        .notif-time { font-size: 11px; color: #bbb; margin-top: 4px; }
+        .no-notifications { text-align: center; padding: 30px; color: #bbb; }
+        .no-notifications i { font-size: 40px; display: block; margin-bottom: 10px; }
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 300; display: none; align-items: center; justify-content: center; padding: 20px; }
+        .modal-overlay.active { display: flex; }
+        .modal { background: #ffffff; border-radius: 20px; padding: 30px 25px; width: 100%; max-width: 450px; box-shadow: 0 20px 60px rgba(0,0,0,0.3); }
+        body.dark-mode .modal { background: #1a1a1a; }
+        .modal h3 { font-size: 20px; font-weight: 900; color: #16222b; margin-bottom: 20px; text-align: center; }
+        body.dark-mode .modal h3 { color: #e0e0e0; }
+        .modal .form-group { margin-bottom: 15px; }
+        .modal .form-group label { display: block; font-size: 13px; font-weight: 600; color: #444; margin-bottom: 6px; }
+        body.dark-mode .modal .form-group label { color: #bbb; }
+        .modal .form-group input, .modal .form-group textarea { width: 100%; padding: 12px 16px; border: 1.5px solid #e6e6e6; border-radius: 12px; font-size: 14px; font-family: inherit; color: #333; background: #fafafa; outline: none; transition: all 0.3s; }
+        .modal .form-group input:focus, .modal .form-group textarea:focus { border-color: #12414f; box-shadow: 0 0 0 3px rgba(18,65,79,0.06); }
+        body.dark-mode .modal .form-group input, body.dark-mode .modal .form-group textarea { background: #2a2a2a; border-color: #333; color: #e0e0e0; }
+        .modal-buttons { display: flex; gap: 10px; margin-top: 20px; }
+        .modal-buttons button { flex: 1; padding: 12px; border-radius: 12px; font-size: 14px; font-family: inherit; font-weight: 700; cursor: pointer; border: none; transition: all 0.3s; }
+        .save-btn { background: #12414f; color: #fff; } .save-btn:hover { background: #155061; }
+        .cancel-btn { background: #f0f0f0; color: #555; } .cancel-btn:hover { background: #e0e0e0; }
+        body.dark-mode .cancel-btn { background: #2a2a2a; color: #bbb; }
+        .avatar-options { display: flex; gap: 10px; margin-bottom: 15px; flex-wrap: wrap; }
+        .avatar-option { width: 50px; height: 50px; border-radius: 50%; cursor: pointer; border: 3px solid transparent; transition: all 0.3s; display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 700; color: #fff; }
+        .avatar-option.selected { border-color: #12414f; box-shadow: 0 0 0 3px rgba(18,65,79,0.2); }
+        .avatar-option:hover { transform: scale(1.1); }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <a href="index.html" class="back-btn"><i class="ph ph-arrow-right"></i></a>
+            <h1 class="page-title">البروفايل</h1>
+            <button class="dark-toggle" id="darkToggle"><i class="ph ph-moon" id="darkIcon"></i></button>
+        </div>
+        <div class="profile-card">
+            <div class="avatar-upload" onclick="document.getElementById('editModal').classList.add('active')">
+                <div id="profileAvatar">
+                    <div class="avatar-placeholder" id="avatarPlaceholder">ع</div>
+                    <img id="avatarImage" src="" style="display:none;" alt="الصورة الشخصية">
+                </div>
+                <div class="camera-icon"><i class="ph ph-camera"></i></div>
+            </div>
+            <div class="profile-username" id="profileUsername">
+                عمر <i class="ph ph-check-circle verified-icon" id="profileVerified" style="display:none;"></i>
+            </div>
+            <div class="profile-role" id="profileRole">طالب</div>
+            <div class="profile-bio" id="profileBio">لم تتم إضافة بايو بعد. اضغط على تعديل البروفايل لإضافة نبذة عنك.</div>
+            <button class="edit-profile-btn" onclick="document.getElementById('editModal').classList.add('active')">
+                <i class="ph ph-pencil"></i> تعديل البروفايل
+            </button>
+        </div>
+        <div class="section-title"><i class="ph ph-bell"></i> الإشعارات</div>
+        <div id="notificationsList"><div class="no-notifications"><i class="ph ph-bell-slash"></i><p>لا توجد إشعارات حالياً</p></div></div>
+    </div>
+
+    <div class="modal-overlay" id="editModal">
+        <div class="modal">
+            <h3>تعديل البروفايل</h3>
+            <label style="font-size:13px;font-weight:600;color:#444;margin-bottom:8px;display:block;">اختر صورة</label>
+            <div class="avatar-options" id="avatarOptions">
+                <div class="avatar-option selected" style="background:#12414f;" data-color="#12414f" data-letter="ع">ع</div>
+                <div class="avatar-option" style="background:#e74c3c;" data-color="#e74c3c" data-letter="س">س</div>
+                <div class="avatar-option" style="background:#4caf50;" data-color="#4caf50" data-letter="م">م</div>
+                <div class="avatar-option" style="background:#2196F3;" data-color="#2196F3" data-letter="أ">أ</div>
+                <div class="avatar-option" style="background:#ff9800;" data-color="#ff9800" data-letter="ن">ن</div>
+                <div class="avatar-option" style="background:#9c27b0;" data-color="#9c27b0" data-letter="ك">ك</div>
+            </div>
+            <div class="form-group"><label>الاسم الظاهر</label><input type="text" id="editName" placeholder="أدخل اسمك الظاهر"></div>
+            <div class="form-group"><label>البايو</label><textarea id="editBio" rows="3" placeholder="اكتب نبذة عنك..."></textarea></div>
+            <div class="modal-buttons">
+                <button class="cancel-btn" onclick="document.getElementById('editModal').classList.remove('active')">إلغاء</button>
+                <button class="save-btn" onclick="saveProfile()">حفظ التغييرات</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const userData = JSON.parse(localStorage.getItem('currentUser'));
+        if (!userData) { window.location.href = 'login.html'; }
+        let profileData = JSON.parse(localStorage.getItem('profile_' + userData.username) || '{}');
+        let notifications = JSON.parse(localStorage.getItem('notifications') || '[]');
+        const isOwner = userData.username === 'O5M71' || userData.role === 'owner';
+        const isAdmin = userData.role === 'admin' || isOwner;
+
+        function loadProfile() {
+            const displayName = profileData.displayName || userData.name || userData.username;
+            const bio = profileData.bio || 'لم تتم إضافة بايو بعد. اضغط على تعديل البروفايل لإضافة نبذة عنك.';
+            const avatarColor = profileData.avatarColor || '#12414f';
+            const avatarLetter = profileData.avatarLetter || (displayName.charAt(0));
+            const avatarImage = profileData.avatarImage || '';
+            document.getElementById('profileUsername').innerHTML = displayName + (isOwner || isAdmin ? ' <i class="ph ph-check-circle verified-icon"></i>' : '');
+            document.getElementById('profileRole').textContent = isOwner ? 'مالك' : isAdmin ? 'مشرف' : 'طالب';
+            document.getElementById('profileBio').textContent = bio;
+            if (avatarImage) {
+                document.getElementById('avatarImage').src = avatarImage;
+                document.getElementById('avatarImage').style.display = 'block';
+                document.getElementById('avatarPlaceholder').style.display = 'none';
+            } else {
+                document.getElementById('avatarPlaceholder').textContent = avatarLetter;
+                document.getElementById('avatarPlaceholder').style.background = `linear-gradient(135deg, ${avatarColor}, ${adjustColor(avatarColor, -30)})`;
+                document.getElementById('avatarImage').style.display = 'none';
+                document.getElementById('avatarPlaceholder').style.display = 'flex';
+            }
+            document.getElementById('editName').value = displayName;
+            document.getElementById('editBio').value = profileData.bio || '';
+        }
+
+        function adjustColor(hex, amount) {
+            const num = parseInt(hex.replace('#', ''), 16);
+            const r = Math.min(255, Math.max(0, (num >> 16) + amount));
+            const g = Math.min(255, Math.max(0, ((num >> 8) & 0x00FF) + amount));
+            const b = Math.min(255, Math.max(0, (num & 0x0000FF) + amount));
+            return '#' + (0x1000000 + r * 0x10000 + g * 0x100 + b).toString(16).slice(1);
+        }
+
+        function saveProfile() {
+            const displayName = document.getElementById('editName').value.trim();
+            const bio = document.getElementById('editBio').value.trim();
+            const selectedAvatar = document.querySelector('.avatar-option.selected');
+            const avatarColor = selectedAvatar ? selectedAvatar.dataset.color : '#12414f';
+            const avatarLetter = displayName ? displayName.charAt(0) : (selectedAvatar ? selectedAvatar.dataset.letter : 'ع');
+            profileData = { displayName: displayName || userData.name || userData.username, bio, avatarColor, avatarLetter, avatarImage: profileData.avatarImage || '' };
+            localStorage.setItem('profile_' + userData.username, JSON.stringify(profileData));
+            document.getElementById('editModal').classList.remove('active');
+            loadProfile();
+        }
+
+        document.querySelectorAll('.avatar-option').forEach(opt => {
+            opt.addEventListener('click', function() { document.querySelectorAll('.avatar-option').forEach(o => o.classList.remove('selected')); this.classList.add('selected'); });
+        });
+
+        function loadNotifications() {
+            const container = document.getElementById('notificationsList');
+            const userNotifications = notifications.reverse();
+            if (userNotifications.length === 0) {
+                container.innerHTML = '<div class="no-notifications"><i class="ph ph-bell-slash"></i><p>لا توجد إشعارات حالياً</p></div>';
+            } else {
+                container.innerHTML = userNotifications.map(n => `
+                    <div class="notification-card ${n.read ? '' : 'unread'}" onclick="markAsRead(${n.id})">
+                        <div class="notif-icon"><i class="ph ph-${n.icon || 'bell'}"></i></div>
+                        <div class="notif-content">
+                            <div class="notif-title">${n.title}</div>
+                            <div class="notif-message">${n.message}</div>
+                            <div class="notif-time">${n.date}</div>
+                        </div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function markAsRead(id) { const notif = notifications.find(n => n.id === id); if (notif) { notif.read = true; localStorage.setItem('notifications', JSON.stringify(notifications)); } loadNotifications(); }
+
+        const darkToggle = document.getElementById('darkToggle');
+        const darkIcon = document.getElementById('darkIcon');
+        if (localStorage.getItem('darkMode') === 'enabled') { document.body.classList.add('dark-mode'); darkIcon.className = 'ph ph-sun'; }
+        darkToggle.addEventListener('click', () => { document.body.classList.toggle('dark-mode'); const isDark = document.body.classList.contains('dark-mode'); localStorage.setItem('darkMode', isDark ? 'enabled' : 'disabled'); darkIcon.className = isDark ? 'ph ph-sun' : 'ph ph-moon'; });
+
+        loadProfile();
+        loadNotifications();
+    </script>
+</body>
+</html>

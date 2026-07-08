@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة تحكم المالك - أكاديمية المعرفة</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Tajawal', sans-serif; background: #f2f3f5; display: flex; min-height: 100vh; transition: background 0.3s; }
+        body.dark-mode { background: #0a0a0a; }
+        .sidebar { width: 260px; background: #12414f; color: #fff; display: flex; flex-direction: column; padding: 0; position: fixed; top: 0; right: 0; height: 100%; z-index: 100; overflow-y: auto; box-shadow: -2px 0 20px rgba(0,0,0,0.2); }
+        .sidebar-header { padding: 25px 20px; text-align: center; border-bottom: 1px solid rgba(255,255,255,0.1); }
+        .sidebar-header .admin-avatar { width: 60px; height: 60px; border-radius: 50%; background: rgba(255,255,255,0.2); display: inline-flex; align-items: center; justify-content: center; font-size: 28px; font-weight: 700; margin-bottom: 10px; position: relative; }
+        .verified-badge { position: absolute; bottom: 0; right: 0; width: 20px; height: 20px; background: #2196F3; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 10px; border: 2px solid #12414f; }
+        .sidebar-header h3 { font-size: 16px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 6px; }
+        .sidebar-header h3 .verified-small { color: #2196F3; font-size: 14px; }
+        .sidebar-header p { font-size: 11px; opacity: 0.7; margin-top: 3px; }
+        .sidebar-nav { flex: 1; padding: 10px 0; }
+        .sidebar-nav a { display: flex; align-items: center; gap: 12px; padding: 14px 20px; color: rgba(255,255,255,0.8); text-decoration: none; font-size: 14px; font-weight: 600; transition: all 0.3s; border-right: 3px solid transparent; }
+        .sidebar-nav a:hover { background: rgba(255,255,255,0.1); color: #fff; border-right-color: #ff9800; }
+        .sidebar-nav a.active { background: rgba(255,255,255,0.15); color: #fff; border-right-color: #ff9800; font-weight: 700; }
+        .sidebar-nav a i { font-size: 20px; width: 24px; text-align: center; }
+        .sidebar-footer { padding: 15px 20px; border-top: 1px solid rgba(255,255,255,0.1); text-align: center; font-size: 12px; opacity: 0.6; }
+        .sidebar-footer a { color: rgba(255,255,255,0.8); text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 8px; border-radius: 8px; transition: all 0.3s; }
+        .sidebar-footer a:hover { background: rgba(255,255,255,0.1); color: #fff; }
+        .main-content { flex: 1; margin-right: 260px; padding: 25px 30px; display: flex; flex-direction: column; gap: 25px; }
+        .topbar { display: flex; justify-content: space-between; align-items: center; background: #fff; padding: 15px 25px; border-radius: 16px; box-shadow: 0 2px 12px rgba(0,0,0,0.04); }
+        body.dark-mode .topbar { background: #1a1a1a; box-shadow: 0 2px 12px rgba(0,0,0,0.3); }
+        .topbar h2 { font-size: 20px; font-weight: 900; color: #16222b; }
+        body.dark-mode .topbar h2 { color: #e0e0e0; }
+        .topbar-actions { display: flex; align-items: center; gap: 12px; }
+        .dark-toggle { width: 38px; height: 38px; border-radius: 50%; border: none; background: #f0f0f0; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 18px; color: #555; transition: all 0.3s; }
+        .dark-toggle:hover { background: #e0e0e0; }
+        body.dark-mode .dark-toggle { background: #2a2a2a; color: #ffd54f; }
+        .logout-btn { padding: 8px 16px; border-radius: 50px; border: 1.5px solid #e74c3c; background: transparent; color: #e74c3c; cursor: pointer; font-family: inherit; font-weight: 600; font-size: 13px; text-decoration: none; transition: all 0.3s; }
+        .logout-btn:hover { background: #fff5f5; }
+        body.dark-mode .logout-btn:hover { background: #2a1a1a; }
+        .page { display: none; }
+        .page.active { display: flex; flex-direction: column; gap: 25px; }
+        .section-card { background: #fff; border-radius: 16px; padding: 25px; box-shadow: 0 2px 12px rgba(0,0,0,0.04); border: 1px solid #eee; }
+        body.dark-mode .section-card { background: #1a1a1a; border-color: #2a2a2a; box-shadow: 0 2px 12px rgba(0,0,0,0.3); }
+        .section-card h3 { font-size: 18px; font-weight: 800; color: #16222b; margin-bottom: 20px; display: flex; align-items: center; gap: 10px; }
+        body.dark-mode .section-card h3 { color: #e0e0e0; }
+        .section-card h3 i { color: #12414f; font-size: 22px; }
+        body.dark-mode .section-card h3 i { color: #4dd0e1; }
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 15px; }
+        .stat-card { background: #f9fafb; border-radius: 14px; padding: 20px; text-align: center; border: 1px solid #eee; transition: all 0.3s; }
+        .stat-card:hover { box-shadow: 0 4px 15px rgba(0,0,0,0.08); transform: translateY(-2px); }
+        body.dark-mode .stat-card { background: #222; border-color: #2a2a2a; }
+        .stat-card .stat-icon { font-size: 32px; color: #12414f; margin-bottom: 8px; }
+        body.dark-mode .stat-card .stat-icon { color: #4dd0e1; }
+        .stat-card .stat-number { font-size: 28px; font-weight: 900; color: #16222b; }
+        body.dark-mode .stat-card .stat-number { color: #e0e0e0; }
+        .stat-card .stat-label { font-size: 13px; color: #888; margin-top: 4px; }
+        body.dark-mode .stat-card .stat-label { color: #999; }
+        .table-wrapper { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; font-size: 14px; }
+        th { background: #f5f5f5; padding: 12px 15px; text-align: right; font-weight: 700; color: #444; font-size: 13px; white-space: nowrap; }
+        body.dark-mode th { background: #2a2a2a; color: #bbb; }
+        td { padding: 12px 15px; border-bottom: 1px solid #eee; color: #555; white-space: nowrap; }
+        body.dark-mode td { border-bottom-color: #2a2a2a; color: #bbb; }
+        tr:hover td { background: #fafafa; }
+        body.dark-mode tr:hover td { background: #1e1e1e; }
+        .badge { display: inline-block; padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 700; }
+        .badge-active { background: #e8f5e9; color: #2e7d32; }
+        .badge-inactive { background: #ffebee; color: #c62828; }
+        .badge-admin { background: #fff3e0; color: #e65100; }
+        .badge-owner { background: #fce4ec; color: #880e4f; }
+        body.dark-mode .badge-active { background: #1a2a1a; }
+        body.dark-mode .badge-inactive { background: #2a1a1a; }
+        body.dark-mode .badge-admin { background: #2a1e10; }
+        body.dark-mode .badge-owner { background: #2a1018; }
+        .verified-icon { color: #2196F3; font-size: 14px; margin-right: 4px; }
+        .action-btn { padding: 6px 14px; border-radius: 8px; border: none; font-size: 12px; font-family: inherit; font-weight: 700; cursor: pointer; transition: all 0.3s; display: inline-flex; align-items: center; gap: 5px; }
+        .btn-primary { background: #12414f; color: #fff; } .btn-primary:hover { background: #155061; }
+        .btn-danger { background: #e74c3c; color: #fff; } .btn-danger:hover { background: #c0392b; }
+        .btn-success { background: #4caf50; color: #fff; } .btn-success:hover { background: #388e3c; }
+        .btn-warning { background: #ff9800; color: #fff; } .btn-warning:hover { background: #f57c00; }
+        .form-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end; margin-bottom: 15px; }
+        .form-group { flex: 1; min-width: 150px; }
+        .form-group label { display: block; font-size: 12px; font-weight: 600; color: #555; margin-bottom: 5px; }
+        body.dark-mode .form-group label { color: #bbb; }
+        .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 10px 14px; border: 1.5px solid #e6e6e6; border-radius: 10px; font-size: 13px; font-family: inherit; color: #333; background: #fafafa; outline: none; transition: all 0.3s; }
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: #12414f; box-shadow: 0 0 0 3px rgba(18,65,79,0.06); }
+        body.dark-mode .form-group input, body.dark-mode .form-group select, body.dark-mode .form-group textarea { background: #2a2a2a; border-color: #333; color: #e0e0e0; }
+        .search-box { position: relative; flex: 2; min-width: 200px; }
+        .search-box input { padding-right: 40px; }
+        .search-box i { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); color: #aaa; }
+        @media (max-width: 900px) { .sidebar { width: 220px; } .main-content { margin-right: 220px; padding: 15px; } .stats-grid { grid-template-columns: repeat(2, 1fr); } }
+        @media (max-width: 700px) { .sidebar { width: 100%; height: auto; position: relative; flex-direction: row; overflow-x: auto; padding: 10px; } .sidebar-header, .sidebar-footer { display: none; } .sidebar-nav { display: flex; gap: 5px; padding: 0; } .sidebar-nav a { padding: 10px 14px; font-size: 12px; border-right: none; border-bottom: 2px solid transparent; white-space: nowrap; } .sidebar-nav a.active { border-bottom-color: #ff9800; border-right-color: transparent; } body { flex-direction: column; } .main-content { margin-right: 0; } }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <div class="admin-avatar">ع<div class="verified-badge"><i class="ph ph-check"></i></div></div>
+            <h3>عمر <i class="ph ph-check-circle verified-small"></i></h3>
+            <p>O5M71 - المالك</p>
+        </div>
+        <div class="sidebar-nav">
+            <a href="#" class="active" data-page="dashboard"><i class="ph ph-gauge"></i> لوحة التحكم</a>
+            <a href="#" data-page="students"><i class="ph ph-users"></i> الطلاب</a>
+            <a href="#" data-page="groups"><i class="ph ph-users-three"></i> المجموعات</a>
+            <a href="#" data-page="attendance"><i class="ph ph-check-square"></i> الحضور والغياب</a>
+            <a href="exams.html"><i class="ph ph-exam"></i> الامتحانات</a>
+            <a href="#" data-page="users"><i class="ph ph-user-gear"></i> إدارة المستخدمين</a>
+            <a href="#" data-page="lectures-admin"><i class="ph ph-play-circle"></i> المحاضرات</a>
+            <a href="#" data-page="broadcast"><i class="ph ph-megaphone"></i> إذاعة رسالة</a>
+        </div>
+        <div class="sidebar-footer">
+            <a href="index.html"><i class="ph ph-sign-out"></i> العودة للمنصة</a>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <div class="topbar">
+            <h2 id="pageTitle">لوحة التحكم</h2>
+            <div class="topbar-actions">
+                <button class="dark-toggle" id="darkToggle" title="الوضع الليلي"><i class="ph ph-moon" id="darkIcon"></i></button>
+                <a href="index.html" class="logout-btn"><i class="ph ph-sign-out"></i> خروج</a>
+            </div>
+        </div>
+
+        <div class="page active" id="page-dashboard">
+            <div class="stats-grid">
+                <div class="stat-card"><div class="stat-icon"><i class="ph ph-users"></i></div><div class="stat-number" id="totalStudents">0</div><div class="stat-label">إجمالي الطلاب</div></div>
+                <div class="stat-card"><div class="stat-icon"><i class="ph ph-play-circle"></i></div><div class="stat-number" id="totalLectures">0</div><div class="stat-label">المحاضرات</div></div>
+                <div class="stat-card"><div class="stat-icon"><i class="ph ph-exam"></i></div><div class="stat-number" id="totalExams">0</div><div class="stat-label">الاختبارات</div></div>
+                <div class="stat-card"><div class="stat-icon"><i class="ph ph-users-three"></i></div><div class="stat-number" id="totalGroups">0</div><div class="stat-label">المجموعات</div></div>
+                <div class="stat-card"><div class="stat-icon"><i class="ph ph-check-square"></i></div><div class="stat-number" id="todayAttendance">0</div><div class="stat-label">حضور اليوم</div></div>
+                <div class="stat-card"><div class="stat-icon"><i class="ph ph-user-gear"></i></div><div class="stat-number" id="totalAdmins">0</div><div class="stat-label">المشرفين</div></div>
+            </div>
+        </div>
+
+        <div class="page" id="page-students">
+            <div class="section-card">
+                <h3><i class="ph ph-users"></i> إدارة الطلاب</h3>
+                <div class="form-row"><div class="search-box"><i class="ph ph-magnifying-glass"></i><input type="text" id="studentSearch" placeholder="ابحث عن طالب..."></div></div>
+                <div class="table-wrapper"><table><thead><tr><th>اليوزر</th><th>الاسم</th><th>البريد</th><th>الدور</th><th>الاشتراك</th><th>تاريخ التسجيل</th><th>إجراءات</th></tr></thead><tbody id="studentsTableBody"></tbody></table></div>
+            </div>
+        </div>
+
+        <div class="page" id="page-groups">
+            <div class="section-card">
+                <h3><i class="ph ph-users-three"></i> إدارة المجموعات</h3>
+                <div class="form-row">
+                    <div class="form-group"><label>اسم المجموعة</label><input type="text" id="groupName" placeholder="اسم المجموعة"></div>
+                    <div class="form-group"><label>المادة</label><input type="text" id="groupSubject" placeholder="المادة"></div>
+                    <div class="form-group"><label>السنة الدراسية</label><select id="groupYear"><option value="prep1">أولى إعدادي</option><option value="prep2">ثانية إعدادي</option><option value="prep3">ثالثة إعدادي</option><option value="sec1">أولى ثانوي</option><option value="sec2">ثانية ثانوي</option><option value="sec3">ثالثة ثانوي</option></select></div>
+                    <div class="form-group"><label>النوع</label><select id="groupType"><option value="public">عامة</option><option value="private">خاصة</option></select></div>
+                </div>
+                <div class="form-group"><label>البايو</label><input type="text" id="groupBio" placeholder="وصف المجموعة"></div>
+                <button class="action-btn btn-primary" onclick="addGroup()"><i class="ph ph-plus"></i> إنشاء المجموعة</button>
+                <div class="table-wrapper" style="margin-top:20px;"><table><thead><tr><th>المجموعة</th><th>المادة</th><th>السنة</th><th>النوع</th><th>الأعضاء</th><th>إجراءات</th></tr></thead><tbody id="groupsTableBody"></tbody></table></div>
+            </div>
+        </div>
+
+        <div class="page" id="page-attendance">
+            <div class="section-card">
+                <h3><i class="ph ph-check-square"></i> الحضور والغياب</h3>
+                <div class="table-wrapper"><table><thead><tr><th>الطالب</th><th>التاريخ</th><th>الوقت</th><th>الحالة</th></tr></thead><tbody id="attendanceTableBody"></tbody></table></div>
+            </div>
+        </div>
+
+        <div class="page" id="page-users">
+            <div class="section-card">
+                <h3><i class="ph ph-user-gear"></i> إدارة المستخدمين</h3>
+                <div class="form-row">
+                    <div class="form-group"><label>يوزر المستخدم</label><input type="text" id="addAdminUsername" placeholder="أدخل اليوزر"></div>
+                    <button class="action-btn btn-warning" onclick="addAdmin()"><i class="ph ph-crown"></i> ترقية إلى أدمن</button>
+                </div>
+                <div class="table-wrapper" style="margin-top:20px;"><table><thead><tr><th>اليوزر</th><th>الاسم</th><th>البريد</th><th>الدور</th><th>الحالة</th><th>إجراءات</th></tr></thead><tbody id="usersTableBody"></tbody></table></div>
+            </div>
+        </div>
+
+        <div class="page" id="page-lectures-admin">
+            <div class="section-card">
+                <h3><i class="ph ph-play-circle"></i> إدارة المحاضرات</h3>
+                <div class="form-row">
+                    <div class="form-group"><label>عنوان المحاضرة</label><input type="text" id="adminLectureTitle" placeholder="أدخل عنوان المحاضرة"></div>
+                    <div class="form-group"><label>اسم المحاضر</label><input type="text" id="adminLectureTeacher" placeholder="اسم المحاضر"></div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group"><label>السنة الدراسية</label><select id="adminLectureYear"><option value="prep1">أولى إعدادي</option><option value="prep2">ثانية إعدادي</option><option value="prep3">ثالثة إعدادي</option><option value="sec1">أولى ثانوي</option><option value="sec2">ثانية ثانوي</option><option value="sec3">ثالثة ثانوي</option></select></div>
+                    <div class="form-group"><label>رابط الفيديو (MP4)</label><input type="text" id="adminLectureUrl" placeholder="رابط الفيديو"></div>
+                    <div class="form-group"><label>المدة</label><input type="text" id="adminLectureDuration" placeholder="00:00"></div>
+                </div>
+                <button class="action-btn btn-primary" onclick="addLectureFromAdmin()"><i class="ph ph-plus"></i> إضافة محاضرة</button>
+                <div class="table-wrapper" style="margin-top:20px;"><table><thead><tr><th>المحاضرة</th><th>المحاضر</th><th>السنة</th><th>المدة</th><th>إجراءات</th></tr></thead><tbody id="adminLecturesTableBody"></tbody></table></div>
+                <button class="action-btn btn-success" style="margin-top:15px;" onclick="saveLecturesChanges()"><i class="ph ph-floppy-disk"></i> حفظ التغييرات</button>
+            </div>
+        </div>
+
+        <div class="page" id="page-broadcast">
+            <div class="section-card">
+                <h3><i class="ph ph-megaphone"></i> إذاعة رسالة للجميع</h3>
+                <div class="form-group"><label>عنوان الرسالة</label><input type="text" id="broadcastTitle" placeholder="عنوان الرسالة"></div>
+                <div class="form-group"><label>محتوى الرسالة</label><textarea id="broadcastMessage" rows="4" placeholder="اكتب رسالتك هنا..."></textarea></div>
+                <button class="action-btn btn-primary" onclick="sendBroadcast()"><i class="ph ph-paper-plane-right"></i> إرسال للجميع</button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        const userData = JSON.parse(localStorage.getItem('currentUser'));
+        if (!userData || userData.username !== 'O5M71') { window.location.href = 'index.html'; }
+
+        let usersData = JSON.parse(localStorage.getItem('usersData') || '[{"username":"O5M71","name":"عمر","email":"owner@academy.com","role":"owner","status":"active","createdAt":"2024-01-01"}]');
+        let groupsData = JSON.parse(localStorage.getItem('groupsData') || '[]');
+        let attendanceLog = JSON.parse(localStorage.getItem('attendanceLog') || '[]');
+        let lecturesData = JSON.parse(localStorage.getItem('lecturesData') || '[]');
+        let examsData = JSON.parse(localStorage.getItem('examsData') || '[]');
+        let notifications = JSON.parse(localStorage.getItem('notifications') || '[]');
+
+        function saveAll() {
+            localStorage.setItem('usersData', JSON.stringify(usersData));
+            localStorage.setItem('groupsData', JSON.stringify(groupsData));
+            localStorage.setItem('lecturesData', JSON.stringify(lecturesData));
+            localStorage.setItem('notifications', JSON.stringify(notifications));
+        }
+
+        function updateStats() {
+            document.getElementById('totalStudents').textContent = usersData.filter(u => u.role === 'student').length;
+            document.getElementById('totalLectures').textContent = lecturesData.length;
+            document.getElementById('totalExams').textContent = examsData.length;
+            document.getElementById('totalGroups').textContent = groupsData.length;
+            document.getElementById('totalAdmins').textContent = usersData.filter(u => u.role === 'admin' || u.role === 'owner').length;
+            const today = new Date().toDateString();
+            document.getElementById('todayAttendance').textContent = attendanceLog.filter(a => a.date === today).length;
+        }
+
+        // ============ الطلاب ============
+        function renderStudents(search = '') {
+            const tbody = document.getElementById('studentsTableBody');
+            let students = usersData.filter(u => u.role === 'student');
+            if (search) { const q = search.toLowerCase(); students = students.filter(s => s.username.includes(q) || s.name.includes(q) || (s.email && s.email.includes(q))); }
+            tbody.innerHTML = students.length === 0 ? '<tr><td colspan="7" style="text-align:center;color:#999;">لا يوجد طلاب بعد</td></tr>' : students.map(s => `<tr><td>${s.username}</td><td>${s.name}</td><td>${s.email || '-'}</td><td><span class="badge badge-active">طالب</span></td><td>${s.subscription ? '<span class="badge badge-active">مشترك</span>' : '<span class="badge badge-inactive">غير مشترك</span>'}</td><td>${s.createdAt || '-'}</td><td><button class="action-btn btn-warning" onclick="sendSubscription('${s.username}')"><i class="ph ph-gift"></i> إرسال اشتراك</button></td></tr>`).join('');
+        }
+
+        function sendSubscription(username) {
+            const days = prompt('أدخل مدة الاشتراك بالأيام:');
+            if (!days || isNaN(days)) return;
+            const user = usersData.find(u => u.username === username);
+            if (user) { user.subscription = { startDate: new Date().toISOString(), endDate: new Date(Date.now() + days * 86400000).toISOString(), isActive: true }; saveAll(); renderStudents(document.getElementById('studentSearch')?.value || ''); alert('تم إرسال اشتراك مجاني لـ ' + username + ' لمدة ' + days + ' يوم'); }
+        }
+
+        // ============ المستخدمين ============
+        function renderUsers() {
+            const tbody = document.getElementById('usersTableBody');
+            tbody.innerHTML = usersData.map(u => `<tr><td>${u.username} ${(u.role === 'owner' || u.role === 'admin') ? '<i class="ph ph-check-circle verified-icon"></i>' : ''}</td><td>${u.name}</td><td>${u.email || '-'}</td><td><span class="badge ${u.role === 'owner' ? 'badge-owner' : u.role === 'admin' ? 'badge-admin' : 'badge-active'}">${u.role === 'owner' ? 'مالك' : u.role === 'admin' ? 'أدمن' : 'طالب'}</span></td><td><span class="badge ${u.status === 'active' ? 'badge-active' : 'badge-inactive'}">${u.status === 'active' ? 'نشط' : 'موقوف'}</span></td><td>${u.role === 'student' ? `<button class="action-btn btn-warning" onclick="promoteToAdmin('${u.username}')"><i class="ph ph-crown"></i> ترقية لأدمن</button>` : ''}${u.role === 'admin' ? `<button class="action-btn btn-danger" onclick="demoteAdmin('${u.username}')"><i class="ph ph-x-circle"></i> إزالة الأدمن</button>` : ''}</td></tr>`).join('');
+        }
+
+        function addAdmin() {
+            const username = document.getElementById('addAdminUsername').value.trim();
+            if (!username) { alert('أدخل اسم المستخدم'); return; }
+            const user = usersData.find(u => u.username === username);
+            if (!user) { alert('المستخدم غير موجود'); return; }
+            if (user.role === 'owner') { alert('لا يمكن تغيير دور المالك'); return; }
+            user.role = 'admin'; saveAll(); renderUsers(); updateStats();
+            document.getElementById('addAdminUsername').value = ''; alert('تمت ترقية ' + username + ' إلى أدمن');
+        }
+
+        function promoteToAdmin(username) { const user = usersData.find(u => u.username === username); if (user) { user.role = 'admin'; saveAll(); renderUsers(); updateStats(); } }
+        function demoteAdmin(username) { const user = usersData.find(u => u.username === username); if (user) { user.role = 'student'; saveAll(); renderUsers(); updateStats(); } }
+
+        // ============ المجموعات ============
+        function addGroup() {
+            const name = document.getElementById('groupName').value.trim();
+            const subject = document.getElementById('groupSubject').value.trim();
+            const year = document.getElementById('groupYear').value;
+            const type = document.getElementById('groupType').value;
+            const bio = document.getElementById('groupBio').value.trim();
+            if (!name || !subject) { alert('يرجى ملء اسم المجموعة والمادة'); return; }
+            const yearNames = { prep1: 'أولى إعدادي', prep2: 'ثانية إعدادي', prep3: 'ثالثة إعدادي', sec1: 'أولى ثانوي', sec2: 'ثانية ثانوي', sec3: 'ثالثة ثانوي' };
+            groupsData.push({ id: Date.now(), name, subject, year, yearName: yearNames[year], type, bio, members: [], pending: [], ownerOnly: false });
+            saveAll(); renderGroups(); updateStats();
+            document.getElementById('groupName').value = ''; document.getElementById('groupSubject').value = ''; document.getElementById('groupBio').value = '';
+        }
+
+        function renderGroups() {
+            const tbody = document.getElementById('groupsTableBody');
+            tbody.innerHTML = groupsData.length === 0 ? '<tr><td colspan="6" style="text-align:center;color:#999;">لا توجد مجموعات بعد</td></tr>' : groupsData.map(g => `<tr><td>${g.name}</td><td>${g.subject}</td><td>${g.yearName}</td><td><span class="badge ${g.type === 'private' ? 'badge-inactive' : 'badge-active'}">${g.type === 'private' ? 'خاصة' : 'عامة'}</span></td><td>${g.members ? g.members.length : 0}</td><td><button class="action-btn btn-danger" onclick="deleteGroup(${g.id})"><i class="ph ph-trash"></i> حذف</button></td></tr>`).join('');
+        }
+
+        function deleteGroup(id) { if (confirm('هل أنت متأكد من حذف هذه المجموعة؟')) { groupsData = groupsData.filter(g => g.id !== id); saveAll(); renderGroups(); updateStats(); } }
+
+        // ============ الحضور ============
+        function renderAttendance() {
+            const tbody = document.getElementById('attendanceTableBody');
+            const log = [...attendanceLog].reverse();
+            tbody.innerHTML = log.length === 0 ? '<tr><td colspan="4" style="text-align:center;color:#999;">لا توجد سجلات حضور بعد</td></tr>' : log.map(a => `<tr><td>${a.name} (${a.username})</td><td>${a.date}</td><td>${a.time}</td><td><span class="badge badge-active"><i class="ph ph-check"></i> حضر</span></td></tr>`).join('');
+        }
+
+        // ============ المحاضرات ============
+        function addLectureFromAdmin() {
+            const title = document.getElementById('adminLectureTitle').value.trim();
+            const teacher = document.getElementById('adminLectureTeacher').value.trim();
+            const year = document.getElementById('adminLectureYear').value;
+            const videoUrl = document.getElementById('adminLectureUrl').value.trim();
+            const duration = document.getElementById('adminLectureDuration').value.trim();
+            if (!title || !teacher || !videoUrl) { alert('يرجى ملء جميع الحقول المطلوبة'); return; }
+            const yearNames = { prep1: 'أولى إعدادي', prep2: 'ثانية إعدادي', prep3: 'ثالثة إعدادي', sec1: 'أولى ثانوي', sec2: 'ثانية ثانوي', sec3: 'ثالثة ثانوي' };
+            const newId = lecturesData.length > 0 ? Math.max(...lecturesData.map(l => l.id)) + 1 : 1;
+            lecturesData.push({ id: newId, title, teacher, duration: duration || '00:00', year, yearName: yearNames[year], videoUrl });
+            saveAll(); renderAdminLectures(); updateStats();
+            document.getElementById('adminLectureTitle').value = ''; document.getElementById('adminLectureTeacher').value = ''; document.getElementById('adminLectureUrl').value = ''; document.getElementById('adminLectureDuration').value = '';
+            alert('تمت إضافة المحاضرة بنجاح!');
+        }
+
+        function renderAdminLectures() {
+            const tbody = document.getElementById('adminLecturesTableBody');
+            tbody.innerHTML = lecturesData.length === 0 ? '<tr><td colspan="5" style="text-align:center;color:#999;">لا توجد محاضرات بعد</td></tr>' : lecturesData.map(l => `<tr><td>${l.title}</td><td>${l.teacher}</td><td>${l.yearName}</td><td>${l.duration}</td><td><button class="action-btn btn-danger" onclick="deleteLectureAdmin(${l.id})"><i class="ph ph-trash"></i> حذف</button></td></tr>`).join('');
+        }
+
+        function deleteLectureAdmin(id) { if (confirm('هل أنت متأكد من حذف هذه المحاضرة؟')) { lecturesData = lecturesData.filter(l => l.id !== id); saveAll(); renderAdminLectures(); updateStats(); } }
+        function saveLecturesChanges() { saveAll(); updateStats(); alert('تم حفظ جميع التغييرات بنجاح!'); }
+
+        // ============ إذاعة رسالة ============
+        function sendBroadcast() {
+            const title = document.getElementById('broadcastTitle').value.trim();
+            const message = document.getElementById('broadcastMessage').value.trim();
+            if (!title || !message) { alert('يرجى ملء عنوان ومحتوى الرسالة'); return; }
+            notifications.push({
+                id: Date.now(), title, message, icon: 'megaphone',
+                date: new Date().toLocaleDateString('ar-EG'), read: false, year: 'all'
+            });
+            localStorage.setItem('notifications', JSON.stringify(notifications));
+            document.getElementById('broadcastTitle').value = '';
+            document.getElementById('broadcastMessage').value = '';
+            alert('تم إرسال الرسالة لجميع الطلاب!');
+        }
+
+        // ============ التنقل ============
+        document.querySelectorAll('.sidebar-nav a[data-page]').forEach(link => {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                document.querySelectorAll('.sidebar-nav a').forEach(l => l.classList.remove('active'));
+                this.classList.add('active');
+                const pageName = this.dataset.page;
+                document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+                const targetPage = document.getElementById('page-' + pageName);
+                if (targetPage) { targetPage.classList.add('active'); }
+                document.getElementById('pageTitle').textContent = this.textContent.trim();
+                if (pageName === 'students') renderStudents();
+                if (pageName === 'users') renderUsers();
+                if (pageName === 'groups') renderGroups();
+                if (pageName === 'attendance') renderAttendance();
+                if (pageName === 'lectures-admin') renderAdminLectures();
+                updateStats();
+            });
+        });
+
+        document.getElementById('studentSearch')?.addEventListener('input', function() { renderStudents(this.value); });
+
+        const darkToggle = document.getElementById('darkToggle');
+        const darkIcon = document.getElementById('darkIcon');
+        if (localStorage.getItem('darkMode') === 'enabled') { document.body.classList.add('dark-mode'); darkIcon.className = 'ph ph-sun'; }
+        darkToggle.addEventListener('click', () => { document.body.classList.toggle('dark-mode'); const isDark = document.body.classList.contains('dark-mode'); localStorage.setItem('darkMode', isDark ? 'enabled' : 'disabled'); darkIcon.className = isDark ? 'ph ph-sun' : 'ph ph-moon'; });
+
+        updateStats();
+        renderStudents();
+        renderUsers();
+        renderGroups();
+        renderAttendance();
+        renderAdminLectures();
+    </script>
+
+</body>
+</html>

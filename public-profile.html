@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>البروفايل العام - أكاديمية المعرفة</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background: #f2f3f5;
+            padding: 20px 16px 40px;
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+            transition: background 0.3s;
+        }
+        body.dark-mode { background: #0a0a0a; }
+        .container { width: 100%; max-width: 550px; display: flex; flex-direction: column; gap: 20px; }
+
+        .header { display: flex; align-items: center; justify-content: space-between; gap: 15px; }
+        .back-btn {
+            width: 42px; height: 42px; border-radius: 50%; border: none;
+            background: #ffffff; cursor: pointer; display: flex; align-items: center;
+            justify-content: center; font-size: 20px; color: #555; text-decoration: none;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.06); transition: all 0.3s; flex-shrink: 0;
+        }
+        .back-btn:hover { background: #12414f; color: #fff; }
+        body.dark-mode .back-btn { background: #1a1a1a; color: #bbb; }
+        .page-title { font-size: 22px; font-weight: 900; color: #16222b; }
+        body.dark-mode .page-title { color: #e0e0e0; }
+        .dark-toggle {
+            width: 38px; height: 38px; border-radius: 50%; border: none;
+            background: #ffffff; cursor: pointer; display: flex; align-items: center;
+            justify-content: center; font-size: 18px; color: #555; transition: all 0.3s;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.06); flex-shrink: 0;
+        }
+        body.dark-mode .dark-toggle { background: #1a1a1a; color: #ffd54f; }
+
+        /* ============ بطاقة البروفايل ============ */
+        .profile-card {
+            background: #fff; border-radius: 24px; padding: 40px 25px;
+            box-shadow: 0 2px 15px rgba(0,0,0,0.05); border: 1px solid #eee;
+            text-align: center;
+        }
+        body.dark-mode .profile-card { background: #1a1a1a; border-color: #2a2a2a; }
+
+        .profile-avatar {
+            width: 110px; height: 110px; border-radius: 50%;
+            margin: 0 auto 18px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 45px; font-weight: 700; color: #fff;
+            box-shadow: 0 6px 25px rgba(18,65,79,0.25);
+        }
+
+        .profile-name {
+            font-size: 24px; font-weight: 900; color: #16222b;
+            display: flex; align-items: center; justify-content: center; gap: 8px;
+            margin-bottom: 4px;
+        }
+        body.dark-mode .profile-name { color: #e0e0e0; }
+        .verified-badge { color: #2196F3; font-size: 20px; }
+
+        .profile-username {
+            font-size: 14px; color: #888; margin-bottom: 8px;
+            direction: ltr; display: inline-block;
+        }
+        body.dark-mode .profile-username { color: #999; }
+
+        .profile-role {
+            font-size: 12px; color: #888; margin-bottom: 15px;
+            background: #f0f0f0; display: inline-block; padding: 4px 16px;
+            border-radius: 20px; font-weight: 600;
+        }
+        body.dark-mode .profile-role { background: #2a2a2a; color: #bbb; }
+
+        .profile-bio {
+            font-size: 15px; color: #666; line-height: 1.8;
+            padding: 15px; background: #f9fafb; border-radius: 14px;
+            margin-top: 5px;
+        }
+        body.dark-mode .profile-bio { background: #222; color: #aaa; }
+
+        .divider-line { width: 100%; height: 1px; background: #eee; margin: 20px 0; }
+        body.dark-mode .divider-line { background: #2a2a2a; }
+
+        .info-row {
+            display: flex; justify-content: center; gap: 30px;
+            font-size: 13px; color: #888;
+        }
+        .info-row span { display: flex; align-items: center; gap: 6px; }
+        .info-row i { font-size: 16px; color: #12414f; }
+        body.dark-mode .info-row i { color: #4dd0e1; }
+
+        .not-found {
+            text-align: center; padding: 60px 20px;
+            color: #bbb;
+        }
+        .not-found i { font-size: 70px; display: block; margin-bottom: 15px; }
+        .not-found p { font-size: 16px; font-weight: 600; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="header">
+            <a href="javascript:history.back()" class="back-btn"><i class="ph ph-arrow-right"></i></a>
+            <h1 class="page-title">البروفايل</h1>
+            <button class="dark-toggle" id="darkToggle"><i class="ph ph-moon" id="darkIcon"></i></button>
+        </div>
+
+        <div id="profileContent">
+            <div class="not-found">
+                <i class="ph ph-user-circle"></i>
+                <p>جارٍ تحميل البروفايل...</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============ الحصول على اسم المستخدم من الرابط ============
+        const urlParams = new URLSearchParams(window.location.search);
+        const targetUsername = urlParams.get('user');
+
+        if (!targetUsername) {
+            document.getElementById('profileContent').innerHTML = `
+                <div class="not-found">
+                    <i class="ph ph-user-circle"></i>
+                    <p>لم يتم تحديد مستخدم</p>
+                </div>`;
+        } else {
+            loadPublicProfile(targetUsername);
+        }
+
+        function loadPublicProfile(username) {
+            // البحث في usersData
+            const usersData = JSON.parse(localStorage.getItem('usersData') || '[]');
+            const user = usersData.find(u => u.username === username);
+            
+            // البحث عن بيانات البروفايل
+            const profileData = JSON.parse(localStorage.getItem('profile_' + username) || '{}');
+
+            if (!user && !profileData.displayName) {
+                // لو مش موجود، نعرض البيانات الأساسية
+                document.getElementById('profileContent').innerHTML = `
+                    <div class="profile-card">
+                        <div class="profile-avatar" style="background: linear-gradient(135deg, #12414f, #1a5a6e);">
+                            ${username.charAt(0).toUpperCase()}
+                        </div>
+                        <div class="profile-name">${username}</div>
+                        <div class="profile-username">@${username}</div>
+                        <div class="profile-role">طالب</div>
+                        <div class="profile-bio">لم تتم إضافة بايو بعد.</div>
+                    </div>`;
+                return;
+            }
+
+            const displayName = profileData.displayName || (user ? user.name : username);
+            const bio = profileData.bio || 'لم تتم إضافة بايو بعد.';
+            const avatarColor = profileData.avatarColor || '#12414f';
+            const avatarLetter = profileData.avatarLetter || displayName.charAt(0);
+            const role = user ? user.role : 'student';
+            const isOwnerOrAdmin = role === 'owner' || role === 'admin';
+            const roleText = role === 'owner' ? 'مالك' : role === 'admin' ? 'مشرف' : 'طالب';
+            const createdAt = user ? (user.createdAt || '-') : '-';
+
+            document.getElementById('profileContent').innerHTML = `
+                <div class="profile-card">
+                    <div class="profile-avatar" style="background: linear-gradient(135deg, ${avatarColor}, ${adjustColor(avatarColor, -30)});">
+                        ${avatarLetter}
+                    </div>
+                    <div class="profile-name">
+                        ${displayName}
+                        ${isOwnerOrAdmin ? '<i class="ph ph-check-circle verified-badge"></i>' : ''}
+                    </div>
+                    <div class="profile-username">@${username}</div>
+                    <div class="profile-role">${roleText}</div>
+                    <div class="divider-line"></div>
+                    <div class="profile-bio">${bio}</div>
+                    <div class="divider-line"></div>
+                    <div class="info-row">
+                        <span><i class="ph ph-calendar"></i> تاريخ الانضمام: ${createdAt}</span>
+                    </div>
+                </div>`;
+        }
+
+        function adjustColor(hex, amount) {
+            const num = parseInt(hex.replace('#', ''), 16);
+            const r = Math.min(255, Math.max(0, (num >> 16) + amount));
+            const g = Math.min(255, Math.max(0, ((num >> 8) & 0x00FF) + amount));
+            const b = Math.min(255, Math.max(0, (num & 0x0000FF) + amount));
+            return '#' + (0x1000000 + r * 0x10000 + g * 0x100 + b).toString(16).slice(1);
+        }
+
+        // ============ الوضع الليلي ============
+        const darkToggle = document.getElementById('darkToggle');
+        const darkIcon = document.getElementById('darkIcon');
+        if (localStorage.getItem('darkMode') === 'enabled') { document.body.classList.add('dark-mode'); darkIcon.className = 'ph ph-sun'; }
+        darkToggle.addEventListener('click', () => { document.body.classList.toggle('dark-mode'); const isDark = document.body.classList.contains('dark-mode'); localStorage.setItem('darkMode', isDark ? 'enabled' : 'disabled'); darkIcon.className = isDark ? 'ph ph-sun' : 'ph ph-moon'; });
+    </script>
+
+</body>
+</html>

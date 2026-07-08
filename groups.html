@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>المجموعات - أكاديمية المعرفة</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Tajawal', sans-serif; background: #f2f3f5; padding: 20px 16px 40px; display: flex; justify-content: center; min-height: 100vh; transition: background 0.3s; }
+        body.dark-mode { background: #0a0a0a; }
+        .container { width: 100%; max-width: 700px; display: flex; flex-direction: column; gap: 20px; }
+        .header { display: flex; align-items: center; justify-content: space-between; gap: 15px; }
+        .back-btn { width: 42px; height: 42px; border-radius: 50%; border: none; background: #ffffff; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 20px; color: #555; text-decoration: none; box-shadow: 0 2px 10px rgba(0,0,0,0.06); transition: all 0.3s; flex-shrink: 0; }
+        .back-btn:hover { background: #12414f; color: #fff; }
+        body.dark-mode .back-btn { background: #1a1a1a; color: #bbb; }
+        .page-title { font-size: 22px; font-weight: 900; color: #16222b; display: flex; align-items: center; gap: 10px; }
+        .page-title i { color: #12414f; font-size: 26px; }
+        body.dark-mode .page-title { color: #e0e0e0; } body.dark-mode .page-title i { color: #4dd0e1; }
+        .dark-toggle { width: 38px; height: 38px; border-radius: 50%; border: none; background: #ffffff; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 18px; color: #555; transition: all 0.3s; box-shadow: 0 2px 10px rgba(0,0,0,0.06); flex-shrink: 0; }
+        body.dark-mode .dark-toggle { background: #1a1a1a; color: #ffd54f; }
+        .group-card {
+            background: #fff; border-radius: 20px; padding: 20px 25px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.05); border: 1px solid #eee;
+            cursor: pointer; transition: all 0.3s; display: flex; align-items: center; gap: 15px;
+            text-decoration: none; color: inherit;
+        }
+        .group-card:hover { box-shadow: 0 6px 25px rgba(0,0,0,0.1); transform: translateY(-2px); }
+        body.dark-mode .group-card { background: #1a1a1a; border-color: #2a2a2a; }
+        .group-avatar {
+            width: 55px; height: 55px; border-radius: 16px;
+            background: #e7f1f4; display: flex; align-items: center;
+            justify-content: center; font-size: 24px; color: #12414f; flex-shrink: 0;
+        }
+        body.dark-mode .group-avatar { background: #1e2a30; color: #4dd0e1; }
+        .group-info { flex: 1; }
+        .group-name { font-size: 17px; font-weight: 800; color: #16222b; }
+        body.dark-mode .group-name { color: #e0e0e0; }
+        .group-subject { font-size: 13px; color: #888; }
+        body.dark-mode .group-subject { color: #999; }
+        .group-bio { font-size: 12px; color: #aaa; margin-top: 3px; }
+        .group-meta { text-align: left; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+        .member-count { font-size: 12px; color: #888; background: #f0f0f0; padding: 5px 10px; border-radius: 20px; display: inline-flex; align-items: center; gap: 5px; }
+        body.dark-mode .member-count { background: #2a2a2a; color: #bbb; }
+        .join-btn {
+            padding: 8px 18px; border-radius: 20px; border: none;
+            background: #12414f; color: #fff; font-family: inherit;
+            font-weight: 700; font-size: 13px; cursor: pointer; transition: all 0.3s;
+        }
+        .join-btn:hover { background: #155061; }
+        .join-btn.joined { background: #e8f5e9; color: #2e7d32; }
+        body.dark-mode .join-btn.joined { background: #1a2a1a; color: #4caf50; }
+        .empty-state { text-align: center; padding: 50px; color: #bbb; }
+        .empty-state i { font-size: 60px; display: block; margin-bottom: 15px; }
+
+        @media (max-width: 500px) {
+            .group-card { flex-wrap: wrap; }
+            .group-meta { width: 100%; justify-content: flex-start; padding-top: 10px; border-top: 1px solid #eee; }
+            body.dark-mode .group-meta { border-top-color: #2a2a2a; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <a href="index.html" class="back-btn"><i class="ph ph-arrow-right"></i></a>
+            <h1 class="page-title"><i class="ph ph-users-three"></i> المجموعات</h1>
+            <button class="dark-toggle" id="darkToggle"><i class="ph ph-moon" id="darkIcon"></i></button>
+        </div>
+        <div id="groupsList">
+            <div class="empty-state"><i class="ph ph-users-three"></i><p>لا توجد مجموعات بعد</p></div>
+        </div>
+    </div>
+
+    <script>
+        const userData = JSON.parse(localStorage.getItem('currentUser'));
+        if (!userData) { window.location.href = 'login.html'; }
+
+        let groupsData = JSON.parse(localStorage.getItem('groupsData') || '[]');
+        
+        // التأكد من أن كل مجموعة تحتوي على مصفوفة members
+        groupsData = groupsData.map(g => {
+            if (!g.members) g.members = [];
+            if (!g.pending) g.pending = [];
+            return g;
+        });
+        localStorage.setItem('groupsData', JSON.stringify(groupsData));
+
+        function renderGroups() {
+            const container = document.getElementById('groupsList');
+            if (groupsData.length === 0) {
+                container.innerHTML = '<div class="empty-state"><i class="ph ph-users-three"></i><p>لا توجد مجموعات بعد</p></div>';
+                return;
+            }
+            
+            container.innerHTML = groupsData.map(g => {
+                // التأكد من وجود members
+                if (!g.members) g.members = [];
+                const isMember = g.members.includes(userData.username);
+                const memberCount = g.members.length;
+                
+                return `
+                    <div class="group-card" onclick="openGroup(${g.id})">
+                        <div class="group-avatar"><i class="ph ph-chats-circle"></i></div>
+                        <div class="group-info">
+                            <div class="group-name">${g.name}</div>
+                            <div class="group-subject">${g.subject} - ${g.yearName}</div>
+                            <div class="group-bio">${g.bio || ''}</div>
+                        </div>
+                        <div class="group-meta">
+                            <span class="member-count"><i class="ph ph-user"></i> ${memberCount}</span>
+                            ${isMember 
+                                ? '<button class="join-btn joined" onclick="event.stopPropagation(); leaveGroup(' + g.id + ')">مشترك</button>' 
+                                : '<button class="join-btn" onclick="event.stopPropagation(); joinGroup(' + g.id + ')">انضمام</button>'}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function openGroup(id) {
+            const group = groupsData.find(g => g.id === id);
+            if (!group) return;
+            if (!group.members) group.members = [];
+            if (!group.members.includes(userData.username)) {
+                group.members.push(userData.username);
+                localStorage.setItem('groupsData', JSON.stringify(groupsData));
+            }
+            window.location.href = 'group-chat.html?id=' + id;
+        }
+
+        function joinGroup(id) {
+            const group = groupsData.find(g => g.id === id);
+            if (!group) return;
+            if (!group.members) group.members = [];
+            if (!group.members.includes(userData.username)) {
+                group.members.push(userData.username);
+                localStorage.setItem('groupsData', JSON.stringify(groupsData));
+                renderGroups();
+            }
+        }
+
+        function leaveGroup(id) {
+            const group = groupsData.find(g => g.id === id);
+            if (!group) return;
+            if (!group.members) group.members = [];
+            group.members = group.members.filter(m => m !== userData.username);
+            localStorage.setItem('groupsData', JSON.stringify(groupsData));
+            renderGroups();
+        }
+
+        const darkToggle = document.getElementById('darkToggle');
+        const darkIcon = document.getElementById('darkIcon');
+        if (localStorage.getItem('darkMode') === 'enabled') { document.body.classList.add('dark-mode'); darkIcon.className = 'ph ph-sun'; }
+        darkToggle.addEventListener('click', () => { document.body.classList.toggle('dark-mode'); const isDark = document.body.classList.contains('dark-mode'); localStorage.setItem('darkMode', isDark ? 'enabled' : 'disabled'); darkIcon.className = isDark ? 'ph ph-sun' : 'ph ph-moon'; });
+
+        renderGroups();
+    </script>
+</body>
+</html>

@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تسجيل الدخول - أكاديمية المعرفة</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background: #ffffff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+            transition: background 0.3s;
+        }
+        body.dark-mode { background: #0a0a0a; }
+        .login-wrapper { width: 100%; max-width: 440px; animation: fadeIn 0.6s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .login-card {
+            background: #ffffff; border: 1px solid #e8e8e8; border-radius: 24px;
+            padding: 45px 35px; box-shadow: 0 4px 30px rgba(0,0,0,0.04); position: relative;
+        }
+        body.dark-mode .login-card { background: #1a1a1a; border-color: #2a2a2a; box-shadow: 0 4px 30px rgba(0,0,0,0.3); }
+        .logo-area { text-align: center; margin-bottom: 35px; }
+        .logo-icon {
+            width: 60px; height: 60px; background: #12414f; border-radius: 16px;
+            display: inline-flex; align-items: center; justify-content: center; margin-bottom: 15px;
+        }
+        .logo-icon i { font-size: 30px; color: white; }
+        .welcome-text { font-size: 26px; font-weight: 700; color: #1a1a1a; margin-bottom: 6px; }
+        body.dark-mode .welcome-text { color: #e0e0e0; }
+        .welcome-sub { font-size: 14px; color: #888; font-weight: 400; }
+        body.dark-mode .welcome-sub { color: #777; }
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; font-size: 13px; font-weight: 600; color: #444; margin-bottom: 8px; }
+        body.dark-mode .form-group label { color: #bbb; }
+        .input-wrapper { position: relative; }
+        .input-icon { position: absolute; right: 16px; top: 50%; transform: translateY(-50%); width: 20px; height: 20px; color: #aaa; }
+        .form-group input {
+            width: 100%; padding: 14px 45px 14px 16px; border: 1.5px solid #e6e6e6;
+            border-radius: 12px; font-size: 15px; font-family: inherit; color: #333;
+            background: #fafafa; transition: all 0.3s; outline: none;
+        }
+        .form-group input:focus { border-color: #12414f; background: #fff; box-shadow: 0 0 0 4px rgba(18,65,79,0.06); }
+        body.dark-mode .form-group input { background: #2a2a2a; border-color: #333; color: #e0e0e0; }
+        body.dark-mode .form-group input:focus { border-color: #4dd0e1; background: #1a1a1a; box-shadow: 0 0 0 4px rgba(77,208,225,0.06); }
+        .form-group input::placeholder { color: #bfbfbf; }
+        body.dark-mode .form-group input::placeholder { color: #666; }
+        .login-btn {
+            width: 100%; padding: 15px; background: #12414f; color: #fff;
+            border: none; border-radius: 12px; font-size: 16px; font-weight: 700;
+            cursor: pointer; font-family: inherit; transition: all 0.3s;
+            transform: perspective(500px) rotateY(0deg);
+            box-shadow: 4px 4px 0px #0a2a34, 6px 6px 15px rgba(18,65,79,0.2);
+            margin-top: 10px;
+        }
+        .login-btn:hover { transform: perspective(500px) rotateY(-2deg); box-shadow: 2px 2px 0px #0a2a34, 3px 3px 10px rgba(18,65,79,0.15); background: #155061; }
+        .login-btn:active { transform: perspective(500px) rotateY(0deg); box-shadow: 1px 1px 0px #0a2a34, 1px 1px 5px rgba(18,65,79,0.1); }
+        .divider { display: flex; align-items: center; gap: 15px; margin: 25px 0; color: #bbb; font-size: 12px; }
+        .divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: #e8e8e8; }
+        body.dark-mode .divider::before, body.dark-mode .divider::after { background: #2a2a2a; }
+        .register-link { text-align: center; font-size: 14px; color: #777; }
+        body.dark-mode .register-link { color: #aaa; }
+        .register-link a { color: #12414f; text-decoration: none; font-weight: 700; transition: 0.3s; }
+        body.dark-mode .register-link a { color: #4dd0e1; }
+        .register-link a:hover { text-decoration: underline; }
+        .alert { background: #fff3f3; border: 1px solid #ffd4d4; color: #c0392b; padding: 12px 16px; border-radius: 10px; font-size: 13px; margin-bottom: 20px; display: none; }
+        .alert.show { display: block; animation: shake 0.4s ease; }
+        @keyframes shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 50% { transform: translateX(5px); } 75% { transform: translateX(-3px); } }
+        .dark-toggle-fixed { position: fixed; top: 20px; left: 20px; width: 38px; height: 38px; border-radius: 50%; border: none; background: #f0f0f0; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 18px; color: #555; transition: all 0.3s; z-index: 10; }
+        .dark-toggle-fixed:hover { background: #e8e8e8; }
+        body.dark-mode .dark-toggle-fixed { background: #2a2a2a; color: #ffd54f; }
+        @media (max-width: 480px) { .login-card { padding: 30px 20px; border-radius: 20px; } .welcome-text { font-size: 22px; } }
+    </style>
+</head>
+<body>
+
+    <button class="dark-toggle-fixed" id="darkToggle" title="الوضع الليلي">
+        <i class="ph ph-moon" id="darkIcon"></i>
+    </button>
+
+    <div class="login-wrapper">
+        <div class="login-card">
+            <div class="logo-area">
+                <div class="logo-icon"><i class="ph ph-graduation-cap"></i></div>
+                <h1 class="welcome-text">مرحباً بعودتك</h1>
+                <p class="welcome-sub">سجل دخولك للمنصة التعليمية</p>
+            </div>
+            <div class="alert" id="errorAlert">اسم المستخدم أو كلمة المرور غير صحيحة</div>
+            <form id="loginForm">
+                <div class="form-group">
+                    <label>اسم المستخدم</label>
+                    <div class="input-wrapper">
+                        <i class="ph ph-user input-icon"></i>
+                        <input type="text" id="username" placeholder="أدخل اسم المستخدم" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>كلمة المرور</label>
+                    <div class="input-wrapper">
+                        <i class="ph ph-lock input-icon"></i>
+                        <input type="password" id="password" placeholder="أدخل كلمة المرور" required>
+                    </div>
+                </div>
+                <button type="submit" class="login-btn">تسجيل الدخول</button>
+            </form>
+            <div class="divider">أو</div>
+            <p class="register-link">ليس لديك حساب؟ <a href="register.html">أنشئ حساباً جديداً</a></p>
+        </div>
+    </div>
+
+    <script>
+        const users = [
+            { username: 'O5M71', password: 'Omar_1446_', role: 'owner', name: 'عمر', avatar: 'ع' }
+        ];
+
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value;
+            const errorAlert = document.getElementById('errorAlert');
+            const loginBtn = document.querySelector('.login-btn');
+
+            errorAlert.classList.remove('show');
+            loginBtn.textContent = 'جاري التسجيل...';
+            loginBtn.disabled = true;
+
+            setTimeout(() => {
+                const user = users.find(u => u.username === username && u.password === password);
+                
+                // البحث في usersData
+                let usersData = JSON.parse(localStorage.getItem('usersData') || '[]');
+                let foundUser = usersData.find(u => u.username === username && u.password === password);
+                
+                if (user) {
+                    localStorage.setItem('currentUser', JSON.stringify(user));
+                    window.location.href = 'index.html';
+                } else if (foundUser) {
+                    localStorage.setItem('currentUser', JSON.stringify(foundUser));
+                    window.location.href = 'index.html';
+                } else {
+                    errorAlert.textContent = 'اسم المستخدم أو كلمة المرور غير صحيحة';
+                    errorAlert.classList.add('show');
+                    loginBtn.textContent = 'تسجيل الدخول';
+                    loginBtn.disabled = false;
+                }
+            }, 800);
+        });
+
+        const darkToggle = document.getElementById('darkToggle');
+        const darkIcon = document.getElementById('darkIcon');
+        if (localStorage.getItem('darkMode') === 'enabled') { document.body.classList.add('dark-mode'); darkIcon.className = 'ph ph-sun'; }
+        darkToggle.addEventListener('click', () => { document.body.classList.toggle('dark-mode'); const isDark = document.body.classList.contains('dark-mode'); localStorage.setItem('darkMode', isDark ? 'enabled' : 'disabled'); darkIcon.className = isDark ? 'ph ph-sun' : 'ph ph-moon'; });
+    </script>
+
+</body>
+</html>

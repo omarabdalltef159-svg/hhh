@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الامتحانات - أكاديمية المعرفة</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Tajawal', sans-serif; background: #f2f3f5; padding: 20px 16px 40px; display: flex; justify-content: center; min-height: 100vh; transition: background 0.3s; }
+        body.dark-mode { background: #0a0a0a; }
+        .container { width: 100%; max-width: 900px; display: flex; flex-direction: column; gap: 20px; }
+        .header { display: flex; align-items: center; justify-content: space-between; gap: 15px; }
+        .back-btn { width: 42px; height: 42px; border-radius: 50%; border: none; background: #ffffff; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 20px; color: #555; text-decoration: none; box-shadow: 0 2px 10px rgba(0,0,0,0.06); transition: all 0.3s; flex-shrink: 0; }
+        .back-btn:hover { background: #12414f; color: #fff; }
+        body.dark-mode .back-btn { background: #1a1a1a; color: #bbb; }
+        .page-title { font-size: 22px; font-weight: 900; color: #16222b; display: flex; align-items: center; gap: 10px; }
+        .page-title i { color: #12414f; font-size: 26px; }
+        body.dark-mode .page-title { color: #e0e0e0; } body.dark-mode .page-title i { color: #4dd0e1; }
+        .dark-toggle { width: 38px; height: 38px; border-radius: 50%; border: none; background: #ffffff; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 18px; color: #555; transition: all 0.3s; box-shadow: 0 2px 10px rgba(0,0,0,0.06); flex-shrink: 0; }
+        body.dark-mode .dark-toggle { background: #1a1a1a; color: #ffd54f; }
+        .section-card { background: #fff; border-radius: 16px; padding: 25px; box-shadow: 0 2px 12px rgba(0,0,0,0.04); border: 1px solid #eee; }
+        body.dark-mode .section-card { background: #1a1a1a; border-color: #2a2a2a; }
+        .section-card h3 { font-size: 18px; font-weight: 800; color: #16222b; margin-bottom: 20px; display: flex; align-items: center; gap: 10px; }
+        body.dark-mode .section-card h3 { color: #e0e0e0; }
+        .section-card h3 i { color: #12414f; font-size: 22px; }
+        body.dark-mode .section-card h3 i { color: #4dd0e1; }
+        .form-row { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 15px; }
+        .form-group { flex: 1; min-width: 150px; }
+        .form-group label { display: block; font-size: 12px; font-weight: 600; color: #555; margin-bottom: 5px; }
+        body.dark-mode .form-group label { color: #bbb; }
+        .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 10px 14px; border: 1.5px solid #e6e6e6; border-radius: 10px; font-size: 13px; font-family: inherit; color: #333; background: #fafafa; outline: none; transition: all 0.3s; }
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: #12414f; box-shadow: 0 0 0 3px rgba(18,65,79,0.06); }
+        body.dark-mode .form-group input, body.dark-mode .form-group select, body.dark-mode .form-group textarea { background: #2a2a2a; border-color: #333; color: #e0e0e0; }
+        .action-btn { padding: 10px 18px; border-radius: 10px; border: none; font-size: 13px; font-family: inherit; font-weight: 700; cursor: pointer; transition: all 0.3s; display: inline-flex; align-items: center; gap: 8px; }
+        .btn-primary { background: #12414f; color: #fff; } .btn-primary:hover { background: #155061; }
+        .btn-danger { background: #e74c3c; color: #fff; } .btn-danger:hover { background: #c0392b; }
+        .btn-success { background: #4caf50; color: #fff; } .btn-success:hover { background: #388e3c; }
+        .table-wrapper { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; font-size: 14px; }
+        th { background: #f5f5f5; padding: 12px 15px; text-align: right; font-weight: 700; color: #444; font-size: 13px; white-space: nowrap; }
+        body.dark-mode th { background: #2a2a2a; color: #bbb; }
+        td { padding: 12px 15px; border-bottom: 1px solid #eee; color: #555; white-space: nowrap; }
+        body.dark-mode td { border-bottom-color: #2a2a2a; color: #bbb; }
+        .question-card { background: #f9fafb; border-radius: 14px; padding: 20px; margin-bottom: 15px; border: 1px solid #eee; }
+        body.dark-mode .question-card { background: #222; border-color: #2a2a2a; }
+        .q-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+        .q-number { font-size: 14px; font-weight: 900; color: #12414f; background: #e7f1f4; padding: 4px 12px; border-radius: 20px; }
+        body.dark-mode .q-number { background: #1e2a30; color: #4dd0e1; }
+        .q-type { font-size: 12px; color: #888; background: #eee; padding: 3px 10px; border-radius: 20px; }
+        body.dark-mode .q-type { background: #333; color: #bbb; }
+        .delete-q-btn { width: 30px; height: 30px; border-radius: 50%; border: none; background: #e74c3c; color: #fff; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 14px; transition: all 0.3s; }
+        .delete-q-btn:hover { background: #c0392b; transform: scale(1.1); }
+        .choices-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 6px; }
+        .choices-row span { font-size: 12px; color: #888; }
+        .choices-row input { flex: 1; min-width: 100px; }
+        .correct-mark { width: 28px; height: 28px; border-radius: 50%; border: 2px solid #ddd; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 12px; color: transparent; transition: all 0.3s; }
+        .correct-mark.selected { border-color: #4caf50; background: #e8f5e9; color: #4caf50; }
+        .empty-state { text-align: center; padding: 30px; color: #999; }
+        .empty-state i { font-size: 50px; display: block; margin-bottom: 10px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+           <!-- السطر 86: تغيير هذا -->
+<a href="index.html" class="back-btn"><i class="ph ph-arrow-right"></i></a>
+            <h1 class="page-title"><i class="ph ph-exam"></i> إدارة الاختبارات</h1>
+            <button class="dark-toggle" id="darkToggle"><i class="ph ph-moon" id="darkIcon"></i></button>
+        </div>
+
+        <!-- إنشاء اختبار جديد -->
+        <div class="section-card">
+            <h3><i class="ph ph-plus-circle"></i> إنشاء اختبار جديد</h3>
+            <div class="form-row">
+                <div class="form-group"><label>اسم الاختبار</label><input type="text" id="examTitle" placeholder="مثال: اختبار الفصل الأول"></div>
+                <div class="form-group"><label>السنة الدراسية</label><select id="examYear"><option value="prep1">أولى إعدادي</option><option value="prep2">ثانية إعدادي</option><option value="prep3">ثالثة إعدادي</option><option value="sec1">أولى ثانوي</option><option value="sec2">ثانية ثانوي</option><option value="sec3">ثالثة ثانوي</option></select></div>
+                <div class="form-group"><label>الوقت (دقائق)</label><input type="number" id="examTime" value="30" min="5"></div>
+            </div>
+
+            <div id="questionsContainer">
+                <div class="empty-state"><i class="ph ph-file-text"></i><p>أضف أسئلة الاختبار من الأزرار بالأسفل</p></div>
+            </div>
+
+            <div style="display: flex; gap: 10px; margin-top: 20px; flex-wrap: wrap;">
+                <button class="action-btn btn-primary" onclick="addQuestion('mcq')"><i class="ph ph-list-checks"></i> اختيار من متعدد</button>
+                <button class="action-btn btn-primary" onclick="addQuestion('tf')"><i class="ph ph-check-fat"></i> صح وخطأ</button>
+                <button class="action-btn btn-primary" onclick="addQuestion('complete')"><i class="ph ph-text-aa"></i> أكمل</button>
+                <button class="action-btn btn-primary" onclick="addQuestion('essay')"><i class="ph ph-pencil-line"></i> مقالي</button>
+                <button class="action-btn btn-primary" onclick="addQuestion('justify')"><i class="ph ph-chat-text"></i> علل</button>
+                <button class="action-btn btn-success" onclick="saveExam()"><i class="ph ph-floppy-disk"></i> حفظ الاختبار</button>
+            </div>
+        </div>
+
+        <!-- الاختبارات المنشأة -->
+        <div class="section-card">
+            <h3><i class="ph ph-files"></i> الاختبارات المنشأة</h3>
+            <div class="table-wrapper">
+                <table><thead><tr><th>الاختبار</th><th>السنة</th><th>الوقت</th><th>الأسئلة</th><th>تاريخ الإنشاء</th><th>إجراءات</th></tr></thead>
+                <tbody id="examsTableBody">
+                    <tr><td colspan="6" style="text-align:center;color:#999;">لا يوجد اختبارات بعد</td></tr>
+                </tbody></table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const userData = JSON.parse(localStorage.getItem('currentUser'));
+        if (!userData || userData.username !== 'O5M71') { window.location.href = 'index.html'; }
+
+        let examsData = JSON.parse(localStorage.getItem('examsData') || '[]');
+        let currentQuestions = [];
+        const questionTypes = { mcq: 'اختيار من متعدد', tf: 'صح وخطأ', complete: 'أكمل', essay: 'مقالي', justify: 'علل' };
+
+        // ============ إضافة سؤال ============
+        function addQuestion(type) {
+            const q = {
+                id: Date.now(),
+                type: type,
+                text: '',
+                choices: [],
+                correctAnswer: '',
+                points: 1
+            };
+            if (type === 'mcq') { q.choices = ['', '', '', '']; q.correctIndex = 0; }
+            else if (type === 'tf') { q.choices = ['صح', 'خطأ']; q.correctAnswer = 'صح'; }
+            currentQuestions.push(q);
+            renderQuestions();
+        }
+
+        // ============ حذف سؤال ============
+        function deleteQuestion(id) {
+            if (confirm('هل أنت متأكد من حذف هذا السؤال؟')) {
+                currentQuestions = currentQuestions.filter(q => q.id !== id);
+                renderQuestions();
+            }
+        }
+
+        // ============ عرض الأسئلة ============
+        function renderQuestions() {
+            const container = document.getElementById('questionsContainer');
+            if (currentQuestions.length === 0) {
+                container.innerHTML = '<div class="empty-state"><i class="ph ph-file-text"></i><p>أضف أسئلة الاختبار من الأزرار بالأسفل</p></div>';
+            } else {
+                container.innerHTML = currentQuestions.map((q, i) => `
+                    <div class="question-card">
+                        <div class="q-header">
+                            <span class="q-number">سؤال ${i + 1}</span>
+                            <span class="q-type">${questionTypes[q.type]}</span>
+                            <button class="delete-q-btn" onclick="deleteQuestion(${q.id})"><i class="ph ph-trash"></i></button>
+                        </div>
+                        <div class="form-group" style="margin-bottom:10px;">
+                            <label>نص السؤال</label>
+                            <input type="text" value="${q.text}" onchange="updateQText(${q.id}, this.value)" placeholder="اكتب نص السؤال هنا...">
+                        </div>
+                        ${q.type === 'mcq' ? renderMCQ(q) : ''}
+                        ${q.type === 'tf' ? renderTF(q) : ''}
+                        ${q.type === 'complete' || q.type === 'essay' || q.type === 'justify' ? renderAnswer(q) : ''}
+                        <div class="form-group" style="margin-top:8px;">
+                            <label>الدرجة</label>
+                            <input type="number" value="${q.points}" min="1" style="width:80px;" onchange="updateQPoints(${q.id}, this.value)">
+                        </div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function renderMCQ(q) {
+            return `<label style="font-size:12px;font-weight:600;color:#555;display:block;margin-bottom:6px;">الاختيارات (اضغط على الدائرة لتحديد الإجابة الصحيحة)</label>` +
+            q.choices.map((c, ci) => `
+                <div class="choices-row">
+                    <span>${ci + 1}.</span>
+                    <input type="text" value="${c}" onchange="updateChoice(${q.id}, ${ci}, this.value)" placeholder="اختيار ${ci + 1}">
+                    <div class="correct-mark ${q.correctIndex === ci ? 'selected' : ''}" onclick="setCorrect(${q.id}, ${ci})">
+                        <i class="ph ph-check"></i>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderTF(q) {
+            return `<label style="font-size:12px;font-weight:600;color:#555;display:block;margin-bottom:6px;">الإجابة الصحيحة</label>
+            <div style="display:flex;gap:15px;">
+                <label style="cursor:pointer;"><input type="radio" name="tf_${q.id}" ${q.correctAnswer === 'صح' ? 'checked' : ''} onchange="updateTF(${q.id}, 'صح')"> صح</label>
+                <label style="cursor:pointer;"><input type="radio" name="tf_${q.id}" ${q.correctAnswer === 'خطأ' ? 'checked' : ''} onchange="updateTF(${q.id}, 'خطأ')"> خطأ</label>
+            </div>`;
+        }
+
+        function renderAnswer(q) {
+            return `<div class="form-group"><label>الإجابة النموذجية</label><textarea rows="2" onchange="updateQAnswer(${q.id}, this.value)" placeholder="اكتب الإجابة النموذجية...">${q.correctAnswer || ''}</textarea></div>`;
+        }
+
+        // ============ تحديث الأسئلة ============
+        function updateQText(id, text) { const q = currentQuestions.find(q => q.id === id); if (q) q.text = text; }
+        function updateQAnswer(id, answer) { const q = currentQuestions.find(q => q.id === id); if (q) q.correctAnswer = answer; }
+        function updateQPoints(id, points) { const q = currentQuestions.find(q => q.id === id); if (q) q.points = parseInt(points) || 1; }
+        function updateChoice(qId, ci, value) { const q = currentQuestions.find(q => q.id === qId); if (q && q.choices) q.choices[ci] = value; }
+        function setCorrect(qId, ci) { const q = currentQuestions.find(q => q.id === qId); if (q) q.correctIndex = ci; renderQuestions(); }
+        function updateTF(qId, answer) { const q = currentQuestions.find(q => q.id === qId); if (q) q.correctAnswer = answer; }
+
+        // ============ حفظ الاختبار ============
+        function saveExam() {
+            const title = document.getElementById('examTitle').value.trim();
+            const year = document.getElementById('examYear').value;
+            const time = parseInt(document.getElementById('examTime').value) || 30;
+
+            if (!title) { alert('يرجى إدخال اسم الاختبار'); return; }
+            if (currentQuestions.length === 0) { alert('يرجى إضافة سؤال واحد على الأقل'); return; }
+
+            const yearNames = { prep1: 'أولى إعدادي', prep2: 'ثانية إعدادي', prep3: 'ثالثة إعدادي', sec1: 'أولى ثانوي', sec2: 'ثانية ثانوي', sec3: 'ثالثة ثانوي' };
+
+            const exam = {
+                id: Date.now(),
+                title,
+                year,
+                yearName: yearNames[year],
+                time,
+                questions: JSON.parse(JSON.stringify(currentQuestions)),
+                totalPoints: currentQuestions.reduce((sum, q) => sum + q.points, 0),
+                createdAt: new Date().toLocaleDateString('ar-EG'),
+                isActive: true
+            };
+
+            examsData.push(exam);
+            localStorage.setItem('examsData', JSON.stringify(examsData));
+
+            // إرسال إشعار للطلاب
+            let notifications = JSON.parse(localStorage.getItem('notifications') || '[]');
+            notifications.push({
+                id: Date.now(),
+                title: 'اختبار جديد',
+                message: `تم إضافة اختبار "${title}" للسنة ${yearNames[year]}`,
+                examId: exam.id,
+                year: year,
+                date: new Date().toLocaleDateString('ar-EG'),
+                read: false
+            });
+            localStorage.setItem('notifications', JSON.stringify(notifications));
+
+            // تفريغ الفورم
+            document.getElementById('examTitle').value = '';
+            document.getElementById('examTime').value = '30';
+            currentQuestions = [];
+            renderQuestions();
+            renderExamsTable();
+            alert('تم حفظ الاختبار بنجاح وإرسال إشعار للطلاب!');
+        }
+
+        // ============ حذف اختبار ============
+        function deleteExam(id) {
+            if (confirm('هل أنت متأكد من حذف هذا الاختبار؟')) {
+                examsData = examsData.filter(e => e.id !== id);
+                localStorage.setItem('examsData', JSON.stringify(examsData));
+                renderExamsTable();
+            }
+        }
+
+        // ============ عرض جدول الاختبارات ============
+        function renderExamsTable() {
+            const tbody = document.getElementById('examsTableBody');
+            if (examsData.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:#999;">لا يوجد اختبارات بعد</td></tr>';
+            } else {
+                tbody.innerHTML = examsData.map(e => `
+                    <tr>
+                        <td>${e.title}</td>
+                        <td>${e.yearName}</td>
+                        <td>${e.time} دقيقة</td>
+                        <td>${e.questions.length} سؤال (${e.totalPoints} درجة)</td>
+                        <td>${e.createdAt}</td>
+                        <td><button class="action-btn btn-danger" onclick="deleteExam(${e.id})"><i class="ph ph-trash"></i> حذف</button></td>
+                    </tr>
+                `).join('');
+            }
+        }
+
+        // ============ الوضع الليلي ============
+        const darkToggle = document.getElementById('darkToggle');
+        const darkIcon = document.getElementById('darkIcon');
+        if (localStorage.getItem('darkMode') === 'enabled') {
+            document.body.classList.add('dark-mode');
+            darkIcon.className = 'ph ph-sun';
+        }
+        darkToggle.addEventListener('click', () => {
+            document.body.classList.toggle('dark-mode');
+            const isDark = document.body.classList.contains('dark-mode');
+            localStorage.setItem('darkMode', isDark ? 'enabled' : 'disabled');
+            darkIcon.className = isDark ? 'ph ph-sun' : 'ph ph-moon';
+        });
+
+        // ============ تشغيل ============
+        renderQuestions();
+        renderExamsTable();
+    </script>
+</body>
+</html>
